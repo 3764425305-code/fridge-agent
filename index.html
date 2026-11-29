@@ -99,7 +99,7 @@ body{background:radial-gradient(ellipse at 8% 0%,#e1f3e8 0,transparent 38%),line
 header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b6245 0%,#159568 55%,#58b98b 100%);border-radius:0 0 30px 30px;padding:calc(22px + env(safe-area-inset-top)) 20px 24px;box-shadow:0 14px 34px rgba(15,105,72,.20)}
 header:after{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-105px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.20);box-shadow:0 0 0 24px rgba(255,255,255,.045),0 0 0 48px rgba(255,255,255,.03);pointer-events:none}
 header h1{font-size:25px;font-weight:800;letter-spacing:.2px}header p{max-width:310px;line-height:1.5;opacity:.88}
-.stat-row{gap:8px;margin-top:19px;position:relative;z-index:1}.stat{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:17px;padding:11px 9px}.stat b{font-size:21px}.stat span{font-size:11px}
+.stat-row{gap:8px;margin-top:19px;position:relative;z-index:1}.stat{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:17px;padding:11px 9px}.stat b{font-size:21px}.stat span{font-size:11px}.s-ic{display:block;width:19px;height:19px;margin-bottom:3px;opacity:.95}.check{display:grid;place-items:center}.close-x{display:grid;place-items:center}
 main{padding:17px 14px 24px}.card{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.92);border-radius:23px;padding:17px;box-shadow:0 7px 24px rgba(28,65,46,.055),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .2s,box-shadow .2s}.card h2{font-size:17px;font-weight:800;letter-spacing:.1px}
 input,select,textarea{border:1px solid rgba(35,88,60,.13);border-radius:14px;background:rgba(248,251,249,.92);padding:12px 13px}input:focus,select:focus,textarea:focus{border-color:#40a879;box-shadow:0 0 0 4px rgba(49,165,111,.10)}
 .btn{border-radius:14px;transition:transform .16s,filter .16s,box-shadow .16s}.btn:active,.tab:active,nav button:active,.chip:active{transform:scale(.96)}.btn-p{background:linear-gradient(135deg,#16865a,#35ae78);box-shadow:0 6px 14px rgba(22,134,90,.18)}.btn-g{background:rgba(237,244,239,.9);border:1px solid rgba(35,88,60,.08)}.btn-o{background:linear-gradient(135deg,#ef8b36,#e56a24)}
@@ -113,7 +113,7 @@ nav{left:12px;right:12px;bottom:calc(9px + env(safe-area-inset-bottom));border:1
 
 /* 2.2 unified icon system: crisp rounded-line icons */
 .icon-sprite{position:absolute;width:0;height:0;overflow:hidden}
-.ui-icon,.section-icon,.title-icon,.btn-icon{display:inline-block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+.ui-icon,.section-icon,.title-icon,.btn-icon,.s-ic{display:inline-block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
 .ui-icon{width:23px;height:23px;margin:0 auto 4px;transition:transform .2s,stroke-width .2s}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:51px}
 nav button span{display:block;line-height:1.2}
@@ -142,15 +142,20 @@ nav button.on .ui-icon{transform:translateY(-1px);stroke-width:2.2}
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4z"/><path d="m14.8 5.7 3.5 3.5"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3 3 3.5-3.5L20 17"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 <header>
   <h1><svg class="title-icon"><use href="#i-fridge"/></svg> 冰箱吃什么</h1>
   <p>智能食材管家 · 管好冰箱里每一份食材，今天吃什么不再发愁</p>
   <div class="stat-row">
-    <div class="stat"><b id="stTotal">0</b><span>食材（种）</span></div>
-    <div class="stat"><b id="stSoon">0</b><span>快到期</span></div>
-    <div class="stat"><b id="stOut">0</b><span>已过期</span></div>
-    <div class="stat"><b id="stShop">0</b><span>待买</span></div>
+    <div class="stat"><svg class="s-ic"><use href="#i-fridge"/></svg><b id="stTotal">0</b><span>食材（种）</span></div>
+    <div class="stat"><svg class="s-ic"><use href="#i-clock"/></svg><b id="stSoon">0</b><span>快到期</span></div>
+    <div class="stat"><svg class="s-ic"><use href="#i-alert"/></svg><b id="stOut">0</b><span>已过期</span></div>
+    <div class="stat"><svg class="s-ic"><use href="#i-cart"/></svg><b id="stShop">0</b><span>待买</span></div>
   </div>
 </header>
 <main>
@@ -181,7 +186,7 @@ nav button.on .ui-icon{transform:translateY(-1px);stroke-width:2.2}
       <div><label>购买日期</label><input id="fBuy" type="date"></div>
       <div><label>保质期（天）</label><input id="fDays" type="number" min="1" placeholder="如 7"></div>
       <div><label>购买金额（¥）</label><input id="fCost" type="number" min="0" step="0.01" placeholder="选填"></div>
-      <div class="photo-tools"><label>食材照片（可选）</label><div class="row"><button type="button" class="btn btn-g" id="photoPick">▧ 选择照片</button><button type="button" class="btn btn-g" id="photoCamera">◎ 拍照上传</button></div><input type="file" id="foodPhoto" accept="image/*" class="file-hidden"><input type="file" id="foodCamera" accept="image/*" capture="environment" class="file-hidden"><div id="photoPreview" class="photo-preview">添加照片后会显示在食材卡片上；离线版暂不自动识别图片文字。</div></div>
+      <div class="photo-tools"><label>食材照片（可选）</label><div class="row"><button type="button" class="btn btn-g" id="photoPick"><svg class="btn-icon"><use href="#i-image"/></svg>选择照片</button><button type="button" class="btn btn-g" id="photoCamera"><svg class="btn-icon"><use href="#i-camera"/></svg>拍照上传</button></div><input type="file" id="foodPhoto" accept="image/*" class="file-hidden"><input type="file" id="foodCamera" accept="image/*" capture="environment" class="file-hidden"><div id="photoPreview" class="photo-preview">添加照片后会显示在食材卡片上；离线版暂不自动识别图片文字。</div></div>
       <p class="hint" id="shelfHint" style="margin-top:8px"></p>
       <button class="btn btn-p btn-block" id="manualAddBtn">加入冰箱</button>
     </div>
@@ -398,14 +403,14 @@ function renderFridge(){
       html+='<div class="card" style="margin-bottom:8px;padding:10px 14px">'
         +'<div class="item" style="padding:0;border-bottom:none">'
         +(it.photo?'<img class="food-thumb" src="'+it.photo+'" alt="">':'<span class="food-emoji">'+iconFor(it.name)+'</span>')
-        +'<div class="mid"><div class="name">'+esc(it.name)+'</div><div class="sub">买于 <span style="white-space:nowrap">'+esc(it.buy)+'</span> · 到期 <span style="white-space:nowrap">'+esc(it.expiry||"—")+'</span>'+(it.guessed?' <span style="color:#b26a00">（保质期为估算，可点 ✎ 修改）</span>':"")+'</div></div>'
+        +'<div class="mid"><div class="name">'+esc(it.name)+'</div><div class="sub">买于 <span style="white-space:nowrap">'+esc(it.buy)+'</span> · 到期 <span style="white-space:nowrap">'+esc(it.expiry||"—")+'</span>'+(it.guessed?' <span style="color:#b26a00">（保质期为估算，可点修改）</span>':"")+'</div></div>'
         +expiryBadge(it)
         +'</div>'
         +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px">'
         +(it.cost!=null&&it.cost!==""?'<span class="hint">购买金额 ¥'+(+it.cost).toFixed(2)+'</span>':'<span></span>')
         +'<div style="display:flex;align-items:center;gap:8px">'
         +'<div class="qty-ctl"><button data-act="dec" data-id="'+it.id+'" aria-label="减少">−</button><span>'+it.qty+' '+esc(it.unit)+'</span><button data-act="inc" data-id="'+it.id+'" aria-label="增加">＋</button></div>'
-        +'<button class="btn btn-g btn-sm" data-act="edit" data-id="'+it.id+'">✎ 修改</button>'
+        +'<button class="btn btn-g btn-sm" data-act="edit" data-id="'+it.id+'"><svg class="btn-icon" style="width:14px;height:14px"><use href="#i-pen"/></svg>修改</button>'
         +'<button class="btn btn-r btn-sm" data-act="del" data-id="'+it.id+'">删</button>'
         +'</div></div></div>';
     });
@@ -450,7 +455,7 @@ function renderShop(){
   const box=$("shopList");
   if(!state.shopping.length){box.innerHTML='<div class="card"><div class="empty"><div class="big">🛒</div>待买清单是空的<br>在菜谱里点「加入待买清单」，<br>或者在上面直接写要买的东西</div></div>';return;}
   box.innerHTML='<div class="card" style="padding:6px 14px">'+state.shopping.map(s=>
-    '<div class="item"><button class="check'+(s.done?" done":"")+'" data-act="tog" data-id="'+s.id+'">'+(s.done?"✓":"")+'</button>'
+    '<div class="item"><button class="check'+(s.done?" done":"")+'" data-act="tog" data-id="'+s.id+'">'+(s.done?'<svg class="ui-icon" style="width:15px;height:15px;stroke-width:2.6"><use href="#i-check"/></svg>':"")+'</button>'
     +'<span class="food-emoji" style="width:34px;height:34px;font-size:19px">'+iconFor(s.name)+'</span>'
     +'<div class="mid"><div class="name'+(s.done?" done-name":"")+'">'+esc(s.name)+'</div><div class="sub">'+s.qty+' '+esc(s.unit)+'</div></div>'
     +(s.done?'<button class="btn btn-p btn-sm" data-act="bought" data-id="'+s.id+'">存入冰箱</button>':"")
@@ -460,7 +465,7 @@ function renderAll(){renderStats();renderFridge();renderEat();renderRecipes();re
 function openRecipe(name){
   const r=RECIPES.find(x=>x.name===name);if(!r)return;
   const m=matchInfo(r);
-  $("modalBox").innerHTML='<button class="close-x" id="modalClose">✕</button><h2>'+esc(r.name)+'</h2>'
+  $("modalBox").innerHTML='<button class="close-x" id="modalClose"><svg class="ui-icon" style="width:16px;height:16px;stroke-width:2.2"><use href="#i-x"/></svg></button><h2>'+esc(r.name)+'</h2>'
     +'<p class="hint">'+esc(r.cat)+' · 约 '+r.time+' 分钟 · '+esc(r.diff)+'</p>'
     +'<div class="sec-title">食材（'+m.have+'/'+m.total+' 在冰箱里）</div>'
     +r.ings.map(([n,q,u])=>{const scaled=typeof q==="number"?Math.round(q*(+$("servings")?.value||2)/2*10)/10:q;return '<div class="kv"><span>'+esc(n)+'</span><span>'+scaled+' '+esc(u)+(hasIng(n)?'　✅ 有':'　❌ 缺')+'</span></div>';}).join("")
@@ -479,7 +484,7 @@ function addMissing(r){
 }
 function editItem(id){
   const it=state.items.find(x=>x.id===id);if(!it)return;
-  $("modalBox").innerHTML='<button class="close-x" id="modalClose">✕</button><h2>修改「'+esc(it.name)+'」</h2>'
+  $("modalBox").innerHTML='<button class="close-x" id="modalClose"><svg class="ui-icon" style="width:16px;height:16px;stroke-width:2.2"><use href="#i-x"/></svg></button><h2>修改「'+esc(it.name)+'」</h2>'
     +'<label>数量</label><input id="eQty" type="number" min="0" step="any" value="'+it.qty+'">'
     +'<label>到期日</label><input id="eExp" type="date" value="'+esc(it.expiry||"")+'">'
     +'<label>存放位置</label><select id="eLoc"><option'+(it.loc==="冷藏"?" selected":"")+'>冷藏</option><option'+(it.loc==="冷冻"?" selected":"")+'>冷冻</option><option'+(it.loc==="常温"?" selected":"")+'>常温</option></select>'
