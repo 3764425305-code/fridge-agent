@@ -122,7 +122,6 @@ nav button.on .ui-icon{transform:translateY(-1px);stroke-width:2.2}
 .title-icon{width:25px;height:25px;margin-right:3px;color:currentColor}
 .btn-icon{width:17px;height:17px;margin-right:5px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:2px}
-#chefVoice{min-width:46px}
 @media(prefers-reduced-motion:reduce){.ui-icon{transition:none}}
 
 </style>
@@ -136,7 +135,6 @@ nav button.on .ui-icon{transform:translateY(-1px);stroke-width:2.2}
 <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 1-1.5 2.6-1.5-.6a8 8 0 0 1-1.8 1l-.3 1.6h-3l-.3-1.6a8 8 0 0 1-1.8-1l-1.5.6-1.5-2.6 1.2-1a7 7 0 0 1 0-2l-1.2-1 1.5-2.6 1.5.6a8 8 0 0 1 1.8-1l.3-1.6h3l.3 1.6a8 8 0 0 1 1.8 1l1.5-.6 1.5 2.6-1.2 1a7 7 0 0 1 0 2Z"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
-<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h17"/><path d="m7 15 4-4 3 2 6-7"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></symbol>
@@ -198,7 +196,7 @@ nav button.on .ui-icon{transform:translateY(-1px);stroke-width:2.2}
     <div class="card">
       <h2><svg class="section-icon"><use href="#i-chef"/></svg> 今天吃什么</h2>
       <p class="hint">本地智能厨师：根据库存、临期食材和烹饪时间推荐菜谱，不需要联网。</p>
-      <div class="chef-panel"><div class="chef-head"><span class="chef-orb">✦</span><div><b>AI 智能厨师</b><small>用现有食材，安排今天这一餐</small></div></div><div class="row"><div><label>用餐人数</label><select id="servings"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div><div><label>烹饪时间</label><select id="cookTime"><option value="0">不限</option><option value="15">15 分钟内</option><option value="30">30 分钟内</option></select></div></div><div class="row"><input id="chefAsk" placeholder="例如：清淡一点、想吃鸡肉"><button class="btn btn-p" id="chefGo">推荐</button><button class="btn btn-g" id="chefVoice" title="语音输入" aria-label="语音输入"><svg class="btn-icon"><use href="#i-mic"/></svg></button></div><div id="chefResult" class="chef-result">选择人数和口味，点击「推荐」开始搭配</div></div>
+      <div class="chef-panel"><div class="chef-head"><span class="chef-orb">✦</span><div><b>AI 智能厨师</b><small>用现有食材，安排今天这一餐</small></div></div><div class="row"><div><label>用餐人数</label><select id="servings"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div><div><label>烹饪时间</label><select id="cookTime"><option value="0">不限</option><option value="15">15 分钟内</option><option value="30">30 分钟内</option></select></div></div><div class="row"><input id="chefAsk" placeholder="例如：清淡一点、想吃鸡肉"><button class="btn btn-p" id="chefGo">推荐</button></div><div id="chefResult" class="chef-result">选择人数和口味，点击「推荐」开始搭配</div></div>
       <div class="chips" id="eatFilter">
         <button class="chip on" data-f="all">全部推荐</button>
         <button class="chip" data-f="full">只用冰箱现有食材</button>
@@ -652,7 +650,6 @@ function clearPhoto(){pendingPhoto=null;$("foodPhoto").value="";$("foodCamera").
 function readPhoto(file){if(!file)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),max=480,scale=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);pendingPhoto=c.toDataURL("image/jpeg",.72);$("photoPreview").innerHTML='<span style="display:inline-flex;align-items:center;gap:8px"><img src="'+pendingPhoto+'" alt="食材照片"><span>已添加照片</span><button type="button" class="btn btn-r btn-sm" data-act="photoRemove">删除照片</button></span>';};img.src=r.result;};r.readAsDataURL(file);}
 $("photoPick").onclick=()=>$("foodPhoto").click();$("photoCamera").onclick=()=>$("foodCamera").click();$("foodPhoto").onchange=e=>readPhoto(e.target.files[0]);$("foodCamera").onchange=e=>readPhoto(e.target.files[0]);
 $("chefGo").onclick=()=>{const q=($("chefAsk").value||"").trim(),max=+$("cookTime").value;let list=RECIPES.map(r=>({r,m:matchInfo(r)})).filter(x=>!max||x.r.time<=max).sort((a,b)=>b.m.pct-a.m.pct||a.r.time-b.r.time);if(q){const k=q.replace(/想吃|想要|清淡一点|清淡|口味|做点|来点/g,"");const filtered=list.filter(x=>x.r.name.includes(k)||x.r.ings.some(i=>i[0].includes(k)));if(filtered.length)list=filtered;}const picks=list.slice(0,3);$("chefResult").innerHTML=picks.length?'<b>为 '+$("servings").value+' 人推荐：</b><br>'+picks.map((x,i)=>(i+1)+'. <a href="#" data-act="open" data-name="'+esc(x.r.name)+'">'+esc(x.r.name)+'</a> · '+x.m.pct+'% 匹配 · '+x.r.time+' 分钟'+(x.m.miss.length?'（缺 '+x.m.miss.slice(0,3).map(esc).join("、")+'）':'（食材齐全）')).join('<br>'):'暂时没有符合条件的菜谱，试试放宽时间或换个关键词。';};
-$("chefVoice").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("当前浏览器不支持语音输入，请使用键盘输入");return;}const rec=new SR();rec.lang="zh-CN";rec.onresult=e=>{$("chefAsk").value=e.results[0][0].transcript;$("chefGo").click();};rec.onerror=()=>toast("没有听清，请再试一次");rec.start();};
 $("fBuy").value=todayStr();
 renderAll();
 </script>
