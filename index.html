@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>冰箱吃什么 · 智能食材管家</title>
+<style>
+:root{--green:#2f9e44;--green-d:#237032;--orange:#e8590c;--red:#e03131;--amber:#f08c00;
+--bg:#f6f7f2;--card:#fff;--ink:#22252a;--mut:#6b7280;--line:#e7e9e2;--soft:#eef7ee;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;padding-bottom:96px}
+header{background:linear-gradient(135deg,#2f9e44,#66bb6a);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 20px;border-radius:0 0 22px 22px}
+header h1{font-size:22px;letter-spacing:.5px}
+header p{font-size:13px;opacity:.92;margin-top:4px}
+.stat-row{display:flex;gap:10px;margin-top:14px}
+.stat{flex:1;background:rgba(255,255,255,.18);border-radius:12px;padding:9px 10px}
+.stat b{font-size:19px;display:block;line-height:1.2}
+.stat span{font-size:12px;opacity:.92}
+main{max-width:640px;margin:0 auto;padding:14px 14px 0}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;text-align:center;padding:10px 0;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-size:15px;cursor:pointer;color:var(--mut);font-weight:600}
+.tab.on{background:var(--green);color:#fff;border-color:var(--green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin-bottom:8px}
+.hint{font-size:13px;color:var(--mut)}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;font-size:16px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{display:inline-block;border:none;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer;text-align:center}
+.btn-p{background:var(--green);color:#fff}
+.btn-o{background:var(--orange);color:#fff}
+.btn-g{background:#eef0ea;color:var(--ink)}
+.btn-r{background:#fdecec;color:var(--red)}
+.btn-block{width:100%;margin-top:12px}
+.btn-sm{padding:7px 12px;font-size:14px;border-radius:9px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.dot.ok{background:var(--green)}.dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}.dot.none{background:#adb5bd}
+.item .mid{flex:1;min-width:0}
+.item .name{font-weight:700;font-size:16px}
+.item .sub{font-size:13px;color:var(--mut)}
+.badge{font-size:12px;padding:3px 8px;border-radius:99px;white-space:nowrap;font-weight:700}
+.badge.ok{background:#e6f4ea;color:var(--green-d)}
+.badge.warn{background:#fff4e0;color:#b26a00}
+.badge.bad{background:#fdecec;color:var(--red)}
+.badge.grey{background:#eef0ea;color:var(--mut)}
+.qty-ctl{display:flex;align-items:center;gap:2px}
+.qty-ctl button{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:17px;cursor:pointer;color:var(--ink)}
+.qty-ctl span{min-width:52px;text-align:center;font-size:14px;font-weight:700}
+.sec-title{font-size:14px;font-weight:800;color:var(--mut);margin:16px 2px 6px}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:14px}
+.empty .big{font-size:34px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{padding:7px 13px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.recipe{cursor:pointer}
+.recipe .name{font-weight:700;font-size:16px}
+.recipe .meta{font-size:13px;color:var(--mut);margin-top:3px}
+.match{font-size:14px;font-weight:800;color:var(--green)}
+.match.low{color:var(--amber)}
+.bar{height:7px;background:#eef0ea;border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.bar i.low{background:var(--amber)}
+.miss{font-size:13px;color:var(--orange);margin-top:6px}
+.have{font-size:13px;color:var(--green-d);margin-top:6px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal-bg.open{display:flex}
+.modal{background:#fff;width:100%;max-width:640px;max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.modal h2{font-size:19px;margin-bottom:4px}
+.modal ol{margin:10px 0 10px 20px}
+.modal li{margin-bottom:7px;font-size:15px}
+.modal .close-x{float:right;border:none;background:#eef0ea;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.kv span:first-child{color:var(--mut)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40}
+nav button{flex:1;border:none;background:none;font-size:13px;color:var(--mut);cursor:pointer;padding:4px 0;font-weight:600}
+nav button.on{color:var(--green)}
+nav button .ic{font-size:21px;display:block;line-height:1.1}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#22252a;color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;cursor:pointer;background:#fff;font-size:15px;color:#fff;line-height:1}
+.check.done{background:var(--green);border-color:var(--green)}
+.done-name{text-decoration:line-through;color:var(--mut)}
+.footer-note{text-align:center;font-size:12px;color:var(--mut);padding:18px 10px 6px}
+.linklike{color:var(--green);font-weight:700;cursor:pointer;background:none;border:none;font-size:14px;padding:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🥬 冰箱吃什么</h1>
+  <p>智能食材管家 · 管好冰箱里每一份食材，今天吃什么不再发愁</p>
+  <div class="stat-row">
+    <div class="stat"><b id="stTotal">0</b><span>冰箱食材（种）</span></div>
+    <div class="stat"><b id="stSoon">0</b><span>3天内到期</span></div>
+    <div class="stat"><b id="stOut">0</b><span>已过期</span></div>
+    <div class="stat"><b id="stShop">0</b><span>待买清单</span></div>
+  </div>
+</header>
+<main>
+  <!-- 冰箱 -->
+  <section id="page-fridge">
+    <div class="card">
+      <h2>✍️ 智能记一笔</h2>
+      <p class="hint">一句话写进冰箱，自动识别名称、数量和保质期。例如：<br>「鸡蛋12个 保质期30天」「牛奶2盒 12月10日到期」「鸡胸肉500克 冷冻」</p>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="smartInput" placeholder="输入一句话，如：西红柿3个 保质期7天" enterkeyhint="done">
+        <button class="btn btn-p" style="flex:none" id="smartAddBtn">记入冰箱</button>
+      </div>
+      <p class="hint" id="smartTip" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2>➕ 手动添加食材</h2>
+      <label>食材名称</label>
+      <input id="fName" placeholder="例如：鸡蛋">
+      <div class="row">
+        <div><label>数量</label><input id="fQty" type="number" min="0" step="any" placeholder="12"></div>
+        <div><label>单位</label>
+          <select id="fUnit"><option>个</option><option>盒</option><option>袋</option><option>斤</option><option>克</option><option>升</option><option>瓶</option><option>根</option><option>把</option><option>只</option></select>
+        </div>
+        <div><label>存放位置</label>
+          <select id="fLoc"><option value="冷藏">冷藏</option><option value="冷冻">冷冻</option><option value="常温">常温</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>购买日期</label><input id="fBuy" type="date"></div>
+        <div><label>保质期（天，不填用常见估算）</label><input id="fDays" type="number" min="1" placeholder="如 7"></div>
+      </div>
+      <p class="hint" id="shelfHint" style="margin-top:8px"></p>
+      <button class="btn btn-p btn-block" id="manualAddBtn">加入冰箱</button>
+    </div>
+    <div id="fridgeList"></div>
+  </section>
+
+  <!-- 今天吃什么 -->
+  <section id="page-eat" style="display:none">
+    <div class="card">
+      <h2>🍳 今天吃什么</h2>
+      <p class="hint">根据你冰箱里现有的食材智能推荐：优先用快过期的食材，匹配度越高、缺的越少，越值得现在做。</p>
+      <div class="chips" id="eatFilter">
+        <button class="chip on" data-f="all">全部推荐</button>
+        <button class="chip" data-f="full">只用冰箱现有食材</button>
+        <button class="chip" data-f="fast">15分钟快手菜</button>
+      </div>
+      <label>只看某一类</label>
+      <select id="eatCat">
+        <option value="">全部菜式</option><option>快手菜</option><option>肉菜</option><option>素菜</option><option>汤</option><option>主食</option>
+      </select>
+    </div>
+    <div id="eatList"></div>
+  </section>
+
+  <!-- 菜谱 -->
+  <section id="page-recipes" style="display:none">
+    <div class="card">
+      <h2>📖 菜谱大全</h2>
+      <input id="recipeSearch" placeholder="搜菜名或食材，如：番茄、鸡蛋、排骨">
+      <div class="chips" id="recipeCats">
+        <button class="chip on" data-c="">全部</button>
+        <button class="chip" data-c="快手菜">快手菜</button>
+        <button class="chip" data-c="肉菜">肉菜</button>
+        <button class="chip" data-c="素菜">素菜</button>
+        <button class="chip" data-c="汤">汤</button>
+        <button class="chip" data-c="主食">主食</button>
+      </div>
+    </div>
+    <div id="recipeList"></div>
+  </section>
+
+  <!-- 待买清单 -->
+  <section id="page-shop" style="display:none">
+    <div class="card">
+      <h2>🛒 待买清单</h2>
+      <p class="hint">做菜缺的食材一键加进来；买回来点 ✓ 就直接存入冰箱。</p>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="shopInput" placeholder="输入要买的食材，如：生姜1块">
+        <button class="btn btn-o" style="flex:none" id="shopAddBtn">加入清单</button>
+      </div>
+    </div>
+    <div id="shopList"></div>
+  </section>
+
+  <!-- 我的 -->
+  <section id="page-mine" style="display:none">
+    <div class="card">
+      <h2>⚙️ 数据与说明</h2>
+      <p class="hint">所有数据只保存在你这台设备的浏览器里，不上传、不联网、不需要注册登录。换设备前先导出备份。</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+        <button class="btn btn-g" id="exportBtn">⬇️ 导出备份（JSON 文件）</button>
+        <button class="btn btn-g" id="importBtn">⬆️ 导入备份</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+        <button class="btn btn-r" id="clearBtn">🗑 清空全部数据</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>💡 使用说明</h2>
+      <p class="hint" style="line-height:1.9">
+      1. 在「冰箱」里记下买回来的食材，写保质期或到期日，应用会自动算还剩几天。<br>
+      2. 快过期的食材会排在最前面并标黄、标红提醒，先吃它们最不浪费。<br>
+      3. 到「今天吃什么」，应用会按冰箱现有食材给你推荐菜，缺什么一键加入待买清单。<br>
+      4. 保质期没填时，会按常见食材保质期给一个估算值（页面上有提示），你随时可以改。<br>
+      5. 食材吃完点数量旁边的 －，数量到 0 自动从冰箱移除。</p>
+    </div>
+    <p class="footer-note">冰箱吃什么 v1.0 · 单文件离线应用 · 数据仅存于本机</p>
+  </section>
+</main>
+
+<nav>
+  <button data-page="fridge" class="on"><span class="ic">🧊</span>冰箱</button>
+  <button data-page="eat"><span class="ic">🍳</span>今天吃什么</button>
+  <button data-page="recipes"><span class="ic">📖</span>菜谱</button>
+  <button data-page="shop"><span class="ic">🛒</span>待买清单</button>
+  <button data-page="mine"><span class="ic">⚙️</span>我的</button>
+</nav>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============ 数据层：全部存在本机 localStorage，无任何网络请求 ============ */
+const KEY="fridge-eat-v1";
+let state=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.items)&&Array.isArray(s.shopping))return s;}catch(e){}return{items:[],shopping:[]};}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function parseDate(s){const d=new Date(s+"T00:00:00");return isNaN(d)?null:d;}
+function daysLeft(it){if(!it.expiry)return null;const d=parseDate(it.expiry);if(!d)return null;return Math.round((d-new Date(todayStr()+"T00:00:00"))/86400000);}
+function addDays(dateStr,n){const d=parseDate(dateStr);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* 常见食材保质期估算（天，仅作未填写时的默认值，用户可随时修改） */
+const SHELF={"鸡蛋":30,"牛奶":7,"酸奶":14,"豆腐":3,"猪肉":3,"牛肉":3,"鸡肉":3,"鸡胸肉":3,"排骨":3,"虾":2,"鱼":2,"三文鱼":2,
+"西红柿":7,"番茄":7,"土豆":30,"洋葱":30,"胡萝卜":14,"青椒":7,"黄瓜":7,"茄子":7,"白菜":10,"生菜":5,"菠菜":4,"西兰花":7,
+"香菇":7,"金针菇":7,"大蒜":60,"生姜":30,"葱":7,"香菜":5,"苹果":14,"香蕉":5,"橙子":21,"葡萄":7,"草莓":3,
+"米":180,"面条":180,"挂面":180,"面粉":180,"馒头":3,"面包":5,"火腿":14,"培根":7,"芝士":30,"黄油":30,"玉米":7,"南瓜":30,"冬瓜":30,"豆角":7,"芹菜":7,"韭菜":5,"蘑菇":5,"木耳":180,"海带":180,"紫菜":180,"豆腐干":7,"鸡翅":3,"鸡腿":3,"五花肉":3,"里脊":3,"虾仁":2,"鱿鱼":2};
+function shelfGuess(name){for(const k in SHELF){if(name.includes(k)||k.includes(name))return SHELF[k];}return 7;}
+function guessLoc(name){if(/冰淇淋|冻|速冻/.test(name))return"冷冻";if(/米|面|干|粉|油|盐|糖|酱/.test(name))return"常温";return"冷藏";}
+
+/* ============ 菜谱库：家常菜，食材与做法均为通用做法 ============ */
+const RECIPES=[
+{name:"番茄炒蛋",cat:"快手菜",time:10,diff:"简单",ings:[["番茄",2,"个"],["鸡蛋",3,"个"],["葱",1,"根"]],steps:["番茄切块，鸡蛋打散加少许盐。","热锅凉油，倒入蛋液炒散盛出。","锅里放油，下番茄炒出汁。","倒入鸡蛋，加盐和少许糖，撒葱花出锅。"]},
+{name:"青椒肉丝",cat:"快手菜",time:15,diff:"简单",ings:[["猪肉",200,"克"],["青椒",2,"个"],["蒜",3,"瓣"]],steps:["猪肉切丝，加生抽、淀粉抓匀腌10分钟。","青椒切丝，蒜切片。","热油下肉丝炒散变色盛出。","爆香蒜片，下青椒炒断生，回锅肉丝，加盐调味。"]},
+{name:"蒜蓉西兰花",cat:"素菜",time:10,diff:"简单",ings:[["西兰花",1,"颗"],["蒜",4,"瓣"]],steps:["西兰花切小朵，淡盐水浸泡洗净。","沸水加盐和油，焯水1分钟捞出。","热油爆香蒜末，下西兰花翻炒。","加盐调味即可。"]},
+{name:"土豆炖牛肉",cat:"肉菜",time:60,diff:"中等",ings:[["牛肉",500,"克"],["土豆",2,"个"],["胡萝卜",1,"根"],["洋葱",0.5,"个"]],steps:["牛肉切块冷水下锅焯水去沫。","热油炒香洋葱，加牛肉、生抽、老抽翻炒。","加开水没过牛肉，小火炖40分钟。","下土豆、胡萝卜再炖20分钟，加盐收汁。"]},
+{name:"紫菜蛋花汤",cat:"汤",time:10,diff:"简单",ings:[["紫菜",1,"把"],["鸡蛋",1,"个"],["葱",1,"根"]],steps:["紫菜撕小块，鸡蛋打散。","水烧开下紫菜，加盐。","淋入蛋液成蛋花，撒葱花，滴几滴香油。"]},
+{name:"蛋炒饭",cat:"主食",time:12,diff:"简单",ings:[["米饭",1,"碗"],["鸡蛋",2,"个"],["葱",1,"根"],["胡萝卜",0.5,"根"]],steps:["鸡蛋炒散盛出，胡萝卜切丁。","热油下胡萝卜丁炒软，下米饭炒散。","加鸡蛋、生抽、盐翻炒均匀，撒葱花。"]},
+{name:"红烧排骨",cat:"肉菜",time:50,diff:"中等",ings:[["排骨",500,"克"],["生姜",1,"块"],["蒜",4,"瓣"]],steps:["排骨冷水下锅焯水洗净。","少油下冰糖炒出糖色，下排骨上色。","加生抽、老抽、姜蒜，加开水炖40分钟。","大火收汁即可。"]},
+{name:"麻婆豆腐",cat:"素菜",time:15,diff:"简单",ings:[["豆腐",1,"块"],["猪肉",100,"克"],["葱",1,"根"]],steps:["豆腐切块焯水，猪肉切末。","热油炒肉末，加豆瓣酱炒出红油。","加水下豆腐，小火煮5分钟。","勾芡收汁，撒葱花。"]},
+{name:"清炒时蔬",cat:"素菜",time:8,diff:"简单",ings:[["白菜",300,"克"],["蒜",3,"瓣"]],steps:["白菜洗净切段，蒜切片。","热油爆香蒜片。","下白菜大火快炒，加盐出锅。"]},
+{name:"冬瓜排骨汤",cat:"汤",time:60,diff:"简单",ings:[["排骨",400,"克"],["冬瓜",300,"克"],["生姜",1,"块"]],steps:["排骨焯水，冬瓜去皮切块。","排骨加姜片炖40分钟。","下冬瓜再炖15分钟，加盐。"]},
+{name:"宫保鸡丁",cat:"肉菜",time:20,diff:"中等",ings:[["鸡胸肉",300,"克"],["花生",50,"克"],["青椒",1,"个"],["干辣椒",3,"个"]],steps:["鸡丁加生抽、淀粉腌15分钟。","花生炒香备用。","热油炒鸡丁变色，下干辣椒、青椒。","加花生、调味汁翻炒均匀。"]},
+{name:"西红柿鸡蛋面",cat:"主食",time:15,diff:"简单",ings:[["番茄",2,"个"],["鸡蛋",2,"个"],["面条",150,"克"],["葱",1,"根"]],steps:["面条煮熟捞出过凉水。","番茄炒出汁，加水煮开做汤底。","淋入蛋液，下入面条，加盐，撒葱花。"]},
+{name:"香菇青菜",cat:"素菜",time:12,diff:"简单",ings:[["香菇",6,"朵"],["青菜",300,"克"],["蒜",3,"瓣"]],steps:["香菇切片，青菜洗净。","热油爆香蒜，下香菇炒软。","下青菜大火炒熟，加盐。"]},
+{name:"可乐鸡翅",cat:"肉菜",time:30,diff:"简单",ings:[["鸡翅",8,"只"],["可乐",1,"瓶"],["生姜",1,"块"]],steps:["鸡翅划刀焯水。","锅里放鸡翅、姜片，倒入可乐没过鸡翅。","加生抽，小火炖20分钟，大火收汁。"]},
+{name:"玉米排骨汤",cat:"汤",time:60,diff:"简单",ings:[["排骨",400,"克"],["玉米",1,"根"],["胡萝卜",1,"根"]],steps:["排骨焯水，玉米切段，胡萝卜切块。","全部入锅加水，大火烧开转小火炖50分钟。","加盐调味。"]},
+{name:"地三鲜",cat:"素菜",time:20,diff:"简单",ings:[["土豆",1,"个"],["茄子",1,"个"],["青椒",1,"个"],["蒜",3,"瓣"]],steps:["土豆、茄子、青椒切块。","土豆茄子过油炸至微黄捞出。","留底油爆香蒜，下三样翻炒，加生抽、盐。"]},
+{name:"葱油拌面",cat:"主食",time:15,diff:"简单",ings:[["面条",150,"克"],["葱",3,"根"],["鸡蛋",1,"个"]],steps:["小葱切段，热油炸至焦黄做葱油。","面条煮熟捞出，煎一个荷包蛋。","面条拌葱油、生抽，放上荷包蛋。"]},
+{name:"虾仁炒蛋",cat:"快手菜",time:12,diff:"简单",ings:[["虾仁",150,"克"],["鸡蛋",3,"个"],["葱",1,"根"]],steps:["虾仁去虾线，加料酒、盐腌10分钟。","鸡蛋打散，热油炒虾仁变色。","倒入蛋液，凝固后轻轻翻炒，撒葱花。"]},
+{name:"凉拌黄瓜",cat:"快手菜",time:8,diff:"简单",ings:[["黄瓜",1,"根"],["蒜",3,"瓣"]],steps:["黄瓜拍碎切段，加盐腌10分钟挤去水分。","加蒜末、生抽、醋、香油拌匀。"]},
+{name:"白菜炖豆腐",cat:"素菜",time:20,diff:"简单",ings:[["白菜",300,"克"],["豆腐",1,"块"],["葱",1,"根"]],steps:["白菜切段，豆腐切块。","热油爆香葱，下白菜炒软。","加水、豆腐炖10分钟，加盐。"]},
+{name:"红烧肉",cat:"肉菜",time:70,diff:"中等",ings:[["五花肉",500,"克"],["生姜",1,"块"],["冰糖",30,"克"]],steps:["五花肉切块焯水。","少油炒冰糖至枣红，下五花肉上色。","加生抽、老抽、姜，加开水小火炖1小时收汁。"]},
+{name:"鸡蛋羹",cat:"快手菜",time:15,diff:"简单",ings:[["鸡蛋",2,"个"],["葱",1,"根"]],steps:["鸡蛋打散，加1.5倍温水和少许盐搅匀。","撇去浮沫，盖盘子蒸10分钟。","淋生抽、香油，撒葱花。"]},
+{name:"酸辣土豆丝",cat:"素菜",time:12,diff:"简单",ings:[["土豆",1,"个"],["青椒",1,"个"],["干辣椒",2,"个"]],steps:["土豆切丝泡水去淀粉。","热油爆香干辣椒，下土豆丝大火炒。","加青椒丝、醋、盐炒匀。"]},
+{name:"番茄土豆牛腩汤",cat:"汤",time:70,diff:"中等",ings:[["牛肉",400,"克"],["番茄",2,"个"],["土豆",1,"个"],["洋葱",0.5,"个"]],steps:["牛肉切块焯水。","番茄炒出汁，加牛肉、洋葱、开水炖50分钟。","下土豆再炖15分钟，加盐。"]},
+{name:"韭菜鸡蛋饺子",cat:"主食",time:60,diff:"中等",ings:[["韭菜",300,"克"],["鸡蛋",3,"个"],["面粉",500,"克"]],steps:["面粉加水和成面团醒30分钟。","鸡蛋炒碎，韭菜切碎拌馅，加盐、香油。","擀皮包饺子，水开下锅煮三开即熟。"]},
+{name:"蒜蓉粉丝虾",cat:"肉菜",time:20,diff:"中等",ings:[["虾",8,"只"],["粉丝",1,"把"],["蒜",5,"瓣"]],steps:["粉丝泡软铺盘底，虾开背去虾线。","蒜末加生抽、油拌成蒜蓉酱。","虾放粉丝上，铺蒜蓉酱，蒸8分钟，淋热油。"]}];
+function hasIng(name){return state.items.some(it=>it.name.includes(name)||name.includes(it.name));}
+function matchInfo(r){let have=0;const miss=[],has=[];r.ings.forEach(([n])=>{if(hasIng(n)){have++;has.push(n);}else miss.push(n);});return{have,total:r.ings.length,pct:Math.round(have/r.ings.length*100),miss,has};}
+function soonFirst(a,b){const da=daysLeft(a),db=daysLeft(b);const va=da===null?9999:da,vb=db===null?9999:db;return va-vb;}
+
+/* ============ 智能解析：从一句话里识别名称、数量、单位、保质期/到期日、位置 ============ */
+function parseSmart(text){
+  let t=(text||"").trim();if(!t)return null;
+  const out={name:"",qty:null,unit:"个",days:null,expiry:null,loc:null};
+  let m=t.match(/(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
+  if(m){out.expiry=m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");t=t.replace(m[0],"");}
+  else{m=t.match(/(\d{1,2})月(\d{1,2})[日号]/);if(m){const y=new Date().getFullYear();out.expiry=y+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0");t=t.replace(m[0],"");}}
+  m=t.match(/保质期\s*(\d+)\s*天/);if(m){out.days=+m[1];t=t.replace(m[0],"");}
+  else{m=t.match(/(\d+)\s*天后过期/);if(m){out.expiry=addDays(todayStr(),+m[1]);t=t.replace(m[0],"");}}
+  if(/冷冻/.test(t)){out.loc="冷冻";t=t.replace(/冷冻/g,"");}
+  else if(/冷藏/.test(t)){out.loc="冷藏";t=t.replace(/冷藏/g,"");}
+  else if(/常温/.test(t)){out.loc="常温";t=t.replace(/常温/g,"");}
+  m=t.match(/(\d+(?:\.\d+)?)\s*(个|只|盒|袋|斤|克|千克|公斤|升|毫升|瓶|根|把|颗|包|条|块|罐)/);
+  if(m){out.qty=+m[1];out.unit=m[2];t=t.replace(m[0],"");}
+  else{m=t.match(/(\d+(?:\.\d+)?)/);if(m){out.qty=+m[1];t=t.replace(m[0],"");}}
+  out.name=t.replace(/[，,、\s]+/g,"").replace(/到期/g,"").trim();
+  return out.name?out:null;
+}
+function addItem(name,qty,unit,loc,buyDate,days,expiry){
+  if(!name)return false;
+  const it={id:uid(),name,qty:qty==null||qty===""?1:+qty,unit:unit||"个",loc:loc||guessLoc(name),buy:buyDate||todayStr()};
+  if(expiry)it.expiry=expiry;
+  else{const d=days||shelfGuess(name);it.expiry=addDays(it.buy,d);it.guessed=true;}
+  state.items.push(it);save();return it;
+}
+
+/* ============ 渲染 ============ */
+function renderStats(){
+  $("stTotal").textContent=state.items.length;
+  $("stSoon").textContent=state.items.filter(i=>{const d=daysLeft(i);return d!==null&&d>=0&&d<=3;}).length;
+  $("stOut").textContent=state.items.filter(i=>{const d=daysLeft(i);return d!==null&&d<0;}).length;
+  $("stShop").textContent=state.shopping.length;
+}
+function expiryBadge(it){
+  const d=daysLeft(it);
+  if(d===null)return '<span class="badge grey">未设到期日</span>';
+  if(d<0)return '<span class="badge bad">已过期 '+(-d)+' 天</span>';
+  if(d===0)return '<span class="badge bad">今天到期</span>';
+  if(d<=3)return '<span class="badge warn">还剩 '+d+' 天</span>';
+  return '<span class="badge ok">还剩 '+d+' 天</span>';
+}
+function renderFridge(){
+  const box=$("fridgeList");const items=[...state.items].sort(soonFirst);
+  if(!items.length){box.innerHTML='<div class="card"><div class="empty"><div class="big">🧊</div>冰箱还是空的<br>在上面记下第一样食材，<br>到期提醒和菜谱推荐就会开始工作</div></div>';return;}
+  const groups={"冷藏":[],"冷冻":[],"常温":[]};
+  items.forEach(it=>(groups[it.loc]||groups["冷藏"]).push(it));
+  let html="";
+  for(const loc of["冷藏","冷冻","常温"]){
+    if(!groups[loc].length)continue;
+    html+='<div class="sec-title">'+loc+'（'+groups[loc].length+' 种）</div>';
+    groups[loc].forEach(it=>{
+      const d=daysLeft(it);
+      const dot=d===null?"none":d<0?"bad":d<=3?"warn":"ok";
+      html+='<div class="card" style="margin-bottom:8px;padding:6px 14px"><div class="item">'
+        +'<span class="dot '+dot+'"></span>'
+        +'<div class="mid"><div class="name">'+esc(it.name)+'</div><div class="sub">买于 '+esc(it.buy)+' · 到期 '+esc(it.expiry||"—")+(it.guessed?' <span style="color:#b26a00">（保质期为估算，可点 ✎ 修改）</span>':"")+'</div></div>'
+        +expiryBadge(it)
+        +'<div class="qty-ctl"><button data-act="dec" data-id="'+it.id+'" aria-label="减少">−</button><span>'+it.qty+' '+esc(it.unit)+'</span><button data-act="inc" data-id="'+it.id+'" aria-label="增加">＋</button></div>'
+        +'<button class="btn btn-g btn-sm" data-act="edit" data-id="'+it.id+'">✎</button>'
+        +'<button class="btn btn-r btn-sm" data-act="del" data-id="'+it.id+'">删</button>'
+        +'</div></div>';
+    });
+  }
+  box.innerHTML=html;
+}
+function recipeCard(r){
+  const m=matchInfo(r);
+  const missTxt=m.miss.length?'<div class="miss">缺：'+m.miss.map(esc).join("、")+'　<button class="linklike" data-act="addmiss" data-name="'+esc(r.name)+'">＋ 加入待买清单</button></div>':"";
+  const haveTxt=m.has.length?'<div class="have">冰箱里有：'+m.has.map(esc).join("、")+'</div>':"";
+  return '<div class="card recipe" data-act="open" data-name="'+esc(r.name)+'">'
+    +'<div style="display:flex;justify-content:space-between;gap:8px"><span class="name">'+esc(r.name)+'</span><span class="match'+(m.pct<100?" low":"")+'">'+(m.pct===100?"✅ 食材齐了":m.pct+"% 匹配")+'</span></div>'
+    +'<div class="meta">'+esc(r.cat)+' · 约 '+r.time+' 分钟 · '+esc(r.diff)+' · 需 '+r.ings.map(i=>i[0]).join("、")+'</div>'
+    +'<div class="bar"><i class="'+(m.pct<100?"low":"")+'" style="width:'+m.pct+'%"></i></div>'
+    +haveTxt+missTxt+'</div>';
+}
+function renderEat(){
+  const f=document.querySelector("#eatFilter .chip.on").dataset.f;
+  const cat=$("eatCat").value;
+  let list=[...RECIPES].map(r=>({r,m:matchInfo(r)})).sort((a,b)=>b.m.pct-a.m.pct||a.r.time-b.r.time);
+  if(f==="full")list=list.filter(x=>x.m.pct===100);
+  if(f==="fast")list=list.filter(x=>x.r.time<=15);
+  if(cat)list=list.filter(x=>x.r.cat===cat);
+  const box=$("eatList");
+  if(!state.items.length){box.innerHTML='<div class="card"><div class="empty"><div class="big">🍳</div>先在「冰箱」里记几样食材，<br>这里才能按你家冰箱给你推荐菜</div></div>';return;}
+  if(!list.length){box.innerHTML='<div class="card"><div class="empty">没有符合条件的菜，换个筛选试试，<br>或者先去买点菜回来记进冰箱</div></div>';return;}
+  box.innerHTML=list.map(x=>recipeCard(x.r)).join("");
+}
+function renderRecipes(){
+  const q=($("recipeSearch").value||"").trim();
+  const c=document.querySelector("#recipeCats .chip.on").dataset.c;
+  let list=RECIPES.filter(r=>{
+    if(c&&r.cat!==c)return false;
+    if(!q)return true;
+    return r.name.includes(q)||r.ings.some(i=>i[0].includes(q));
+  });
+  const box=$("recipeList");
+  if(!list.length){box.innerHTML='<div class="card"><div class="empty">没找到这道菜，换个关键词试试</div></div>';return;}
+  box.innerHTML=list.map(recipeCard).join("");
+}
+function renderShop(){
+  const box=$("shopList");
+  if(!state.shopping.length){box.innerHTML='<div class="card"><div class="empty"><div class="big">🛒</div>待买清单是空的<br>在菜谱里点「加入待买清单」，<br>或者在上面直接写要买的东西</div></div>';return;}
+  box.innerHTML='<div class="card" style="padding:6px 14px">'+state.shopping.map(s=>
+    '<div class="item"><button class="check'+(s.done?" done":"")+'" data-act="tog" data-id="'+s.id+'">'+(s.done?"✓":"")+'</button>'
+    +'<div class="mid"><div class="name'+(s.done?" done-name":"")+'">'+esc(s.name)+'</div><div class="sub">'+s.qty+' '+esc(s.unit)+'</div></div>'
+    +(s.done?'<button class="btn btn-p btn-sm" data-act="bought" data-id="'+s.id+'">存入冰箱</button>':"")
+    +'<button class="btn btn-r btn-sm" data-act="shopdel" data-id="'+s.id+'">删</button></div>').join("")+"</div>";
+}
+function renderAll(){renderStats();renderFridge();renderEat();renderRecipes();renderShop();}
+function openRecipe(name){
+  const r=RECIPES.find(x=>x.name===name);if(!r)return;
+  const m=matchInfo(r);
+  $("modalBox").innerHTML='<button class="close-x" id="modalClose">✕</button><h2>'+esc(r.name)+'</h2>'
+    +'<p class="hint">'+esc(r.cat)+' · 约 '+r.time+' 分钟 · '+esc(r.diff)+'</p>'
+    +'<div class="sec-title">食材（'+m.have+'/'+m.total+' 在冰箱里）</div>'
+    +r.ings.map(([n,q,u])=>'<div class="kv"><span>'+esc(n)+'</span><span>'+q+' '+esc(u)+(hasIng(n)?'　✅ 有':'　❌ 缺')+'</span></div>').join("")
+    +'<div class="sec-title">做法</div><ol>'+r.steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol>'
+    +(m.miss.length?'<button class="btn btn-o btn-block" id="modalMiss">把缺的 '+m.miss.map(esc).join("、")+' 加入待买清单</button>':"")
+    +'<button class="btn btn-g btn-block" id="modalDone">知道了</button>';
+  $("modalBg").classList.add("open");
+  $("modalClose").onclick=closeModal;$("modalDone").onclick=closeModal;
+  const mm=$("modalMiss");if(mm)mm.onclick=()=>{addMissing(r);closeModal();};
+}
+function closeModal(){$("modalBg").classList.remove("open");}
+function addMissing(r){
+  const m=matchInfo(r);let n=0;
+  m.miss.forEach(name=>{if(!state.shopping.some(s=>s.name===name)){const ing=r.ings.find(i=>i[0]===name);state.shopping.push({id:uid(),name,qty:ing?ing[1]:1,unit:ing?ing[2]:"个",done:false});n++;}});
+  save();renderAll();toast(n?("已加入待买清单 "+n+" 样"):"缺的食材都已在清单里");
+}
+function editItem(id){
+  const it=state.items.find(x=>x.id===id);if(!it)return;
+  $("modalBox").innerHTML='<button class="close-x" id="modalClose">✕</button><h2>修改「'+esc(it.name)+'」</h2>'
+    +'<label>数量</label><input id="eQty" type="number" min="0" step="any" value="'+it.qty+'">'
+    +'<label>到期日</label><input id="eExp" type="date" value="'+esc(it.expiry||"")+'">'
+    +'<label>存放位置</label><select id="eLoc"><option'+(it.loc==="冷藏"?" selected":"")+'>冷藏</option><option'+(it.loc==="冷冻"?" selected":"")+'>冷冻</option><option'+(it.loc==="常温"?" selected":"")+'>常温</option></select>'
+    +'<button class="btn btn-p btn-block" id="eSave">保存修改</button>';
+  $("modalBg").classList.add("open");
+  $("modalClose").onclick=closeModal;
+  $("eSave").onclick=()=>{
+    const q=+$("eQty").value;if(isNaN(q)||q<0){toast("数量请填数字");return;}
+    it.qty=q;it.expiry=$("eExp").value||it.expiry;it.loc=$("eLoc").value;it.guessed=false;
+    if(q===0){state.items=state.items.filter(x=>x.id!==id);toast("数量为 0，已从冰箱移除");}
+    save();renderAll();closeModal();toast("已保存");
+  };
+}
+
+/* ============ 事件 ============ */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+  ["fridge","eat","recipes","shop","mine"].forEach(p=>$("page-"+p).style.display=p===b.dataset.page?"":"none");
+  if(b.dataset.page==="eat")renderEat();if(b.dataset.page==="recipes")renderRecipes();if(b.dataset.page==="shop")renderShop();
+  window.scrollTo({top:0});
+});
+$("smartAddBtn").onclick=()=>{
+  const p=parseSmart($("smartInput").value);
+  if(!p){toast("没识别出来，试试：鸡蛋12个 保质期30天");return;}
+  const it=addItem(p.name,p.qty,p.unit,p.loc||null,todayStr(),p.days,p.expiry);
+  $("smartTip").textContent="已记入："+it.name+" "+it.qty+it.unit+"（"+it.loc+"，到期 "+it.expiry+(it.guessed?"，保质期为估算":"")+"）";
+  $("smartInput").value="";renderAll();toast("已加入冰箱");
+};
+$("smartInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("smartAddBtn").click();});
+$("fName").addEventListener("input",()=>{
+  const n=$("fName").value.trim();
+  $("shelfHint").textContent=n?("「"+n+"」常见保质期约 "+shelfGuess(n)+" 天（估算值，不填就按这个算，你也可以自己改天数）"):"";
+});
+$("manualAddBtn").onclick=()=>{
+  const name=$("fName").value.trim();if(!name){toast("请先填食材名称");$("fName").focus();return;}
+  const days=$("fDays").value?+$("fDays").value:null;
+  addItem(name,$("fQty").value,$("fUnit").value,$("fLoc").value,$("fBuy").value||todayStr(),days,null);
+  ["fName","fQty","fDays"].forEach(i=>$(i).value="");$("shelfHint").textContent="";
+  renderAll();toast("已加入冰箱");
+};
+$("shopAddBtn").onclick=()=>{
+  const p=parseSmart($("shopInput").value);
+  if(!p){toast("没识别出来，试试：生姜1块");return;}
+  state.shopping.push({id:uid(),name:p.name,qty:p.qty||1,unit:p.unit,done:false});save();
+  $("shopInput").value="";renderAll();toast("已加入待买清单");
+};
+$("shopInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("shopAddBtn").click();});
+document.querySelectorAll("#eatFilter .chip").forEach(c=>c.onclick=()=>{document.querySelectorAll("#eatFilter .chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");renderEat();});
+$("eatCat").onchange=renderEat;
+document.querySelectorAll("#recipeCats .chip").forEach(c=>c.onclick=()=>{document.querySelectorAll("#recipeCats .chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");renderRecipes();});
+$("recipeSearch").addEventListener("input",renderRecipes);
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const act=el.dataset.act,id=el.dataset.id;
+  if(act==="inc"||act==="dec"){
+    const it=state.items.find(x=>x.id===id);if(!it)return;
+    it.qty+=act==="inc"?1:-1;
+    if(it.qty<=0){state.items=state.items.filter(x=>x.id!==id);toast(it.name+" 已用完，从冰箱移除");}
+    save();renderAll();
+  }else if(act==="del"){
+    const it=state.items.find(x=>x.id===id);
+    if(confirm("确定把「"+(it?it.name:"")+"」从冰箱删除吗？")){state.items=state.items.filter(x=>x.id!==id);save();renderAll();toast("已删除");}
+  }else if(act==="edit"){editItem(id);}
+  else if(act==="open"){openRecipe(el.dataset.name);}
+  else if(act==="addmiss"){const r=RECIPES.find(x=>x.name===el.dataset.name);if(r)addMissing(r);}
+  else if(act==="tog"){const s=state.shopping.find(x=>x.id===id);if(s){s.done=!s.done;save();renderAll();}}
+  else if(act==="shopdel"){state.shopping=state.shopping.filter(x=>x.id!==id);save();renderAll();}
+  else if(act==="bought"){
+    const s=state.shopping.find(x=>x.id===id);if(!s)return;
+    addItem(s.name,s.qty,s.unit,null,todayStr(),null,null);
+    state.shopping=state.shopping.filter(x=>x.id!==id);save();renderAll();toast(s.name+" 已存入冰箱（保质期为估算，可修改）");
+  }
+});
+$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal();});
+$("exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="冰箱吃什么-备份-"+todayStr()+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("备份文件已开始下载");
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{const s=JSON.parse(rd.result);if(!Array.isArray(s.items)||!Array.isArray(s.shopping))throw 0;
+      state=s;save();renderAll();toast("备份已导入");}catch(err){toast("这个文件不是有效的备份");}
+    e.target.value="";
+  };
+  rd.readAsText(f);
+});
+$("clearBtn").onclick=()=>{
+  if(confirm("确定清空冰箱、待买清单的全部数据吗？清空后无法恢复，建议先导出备份。")){
+    state={items:[],shopping:[]};save();renderAll();toast("已清空全部数据");
+  }
+};
+$("fBuy").value=todayStr();
+renderAll();
+</script>
+</body>
+</html>
