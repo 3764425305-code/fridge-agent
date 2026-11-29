@@ -438,7 +438,7 @@ function renderFridge(){
         +expiryBadge(it)
         +'</div>'
         +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px">'
-        +'<span></span>'
+        +(it.cost!=null&&it.cost!==""?'<span class="hint">购买金额 ¥'+(+it.cost).toFixed(2)+'</span>':'<span></span>')
         +'<div style="display:flex;align-items:center;gap:8px">'
         +'<div class="qty-ctl"><button data-act="dec" data-id="'+it.id+'" aria-label="减少">−</button><span>'+it.qty+' '+esc(it.unit)+'</span><button data-act="inc" data-id="'+it.id+'" aria-label="增加">＋</button></div>'
         +'<button class="btn btn-g btn-sm" data-act="edit" data-id="'+it.id+'"><svg class="btn-icon" style="width:14px;height:14px"><use href="#i-pen"/></svg>修改</button>'
