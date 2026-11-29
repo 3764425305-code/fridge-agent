@@ -185,7 +185,7 @@ nav button.on .ui-icon{transform:translateY(-1px);stroke-width:2.2}
       </div>
       <div><label>购买日期</label><input id="fBuy" type="date"></div>
       <div><label>保质期（天）</label><input id="fDays" type="number" min="1" placeholder="如 7"></div>
-      <div><label>购买金额（¥）</label><input id="fCost" type="number" min="0" step="0.01" placeholder="选填"></div>
+      <div><label>购买金额（总价 ¥）</label><input id="fCost" type="number" min="0" step="0.01" placeholder="选填"><div class="hint" id="costHint"></div></div>
       <div class="photo-tools"><label>食材照片（可选）</label><div class="row"><button type="button" class="btn btn-g" id="photoPick"><svg class="btn-icon"><use href="#i-image"/></svg>选择照片</button><button type="button" class="btn btn-g" id="photoCamera"><svg class="btn-icon"><use href="#i-camera"/></svg>拍照上传</button></div><input type="file" id="foodPhoto" accept="image/*" class="file-hidden"><input type="file" id="foodCamera" accept="image/*" capture="environment" class="file-hidden"><div id="photoPreview" class="photo-preview">添加照片后会显示在食材卡片上；离线版暂不自动识别图片文字。</div></div>
       <p class="hint" id="shelfHint" style="margin-top:8px"></p>
       <button class="btn btn-p btn-block" id="manualAddBtn">加入冰箱</button>
@@ -249,6 +249,7 @@ nav button.on .ui-icon{transform:translateY(-1px);stroke-width:2.2}
       <p class="hint">所有数据保存在本机浏览器。可导出 JSON 备份，在换设备前保存；本月开销按你填写的食材购买金额统计。</p>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
         <button class="btn btn-g" id="exportBtn"><svg class="btn-icon"><use href="#i-download"/></svg> 导出备份（JSON 文件）</button>
+        <button class="btn btn-g" id="exportTextBtn"><svg class="btn-icon"><use href="#i-download"/></svg> 导出文字版（可读）</button>
         <button class="btn btn-g" id="importBtn"><svg class="btn-icon"><use href="#i-upload"/></svg> 导入备份</button>
         <input type="file" id="importFile" accept=".json,application/json" style="display:none">
         <button class="btn btn-r" id="clearBtn"><svg class="btn-icon"><use href="#i-trash"/></svg> 清空全部数据</button>
@@ -329,7 +330,37 @@ const RECIPES=[
 {name:"酸辣土豆丝",cat:"素菜",time:12,diff:"简单",ings:[["土豆",1,"个"],["青椒",1,"个"],["干辣椒",2,"个"]],steps:["土豆切丝泡水去淀粉。","热油爆香干辣椒，下土豆丝大火炒。","加青椒丝、醋、盐炒匀。"]},
 {name:"番茄土豆牛腩汤",cat:"汤",time:70,diff:"中等",ings:[["牛肉",400,"克"],["番茄",2,"个"],["土豆",1,"个"],["洋葱",0.5,"个"]],steps:["牛肉切块焯水。","番茄炒出汁，加牛肉、洋葱、开水炖50分钟。","下土豆再炖15分钟，加盐。"]},
 {name:"韭菜鸡蛋饺子",cat:"主食",time:60,diff:"中等",ings:[["韭菜",300,"克"],["鸡蛋",3,"个"],["面粉",500,"克"]],steps:["面粉加水和成面团醒30分钟。","鸡蛋炒碎，韭菜切碎拌馅，加盐、香油。","擀皮包饺子，水开下锅煮三开即熟。"]},
-{name:"蒜蓉粉丝虾",cat:"肉菜",time:20,diff:"中等",ings:[["虾",8,"只"],["粉丝",1,"把"],["蒜",5,"瓣"]],steps:["粉丝泡软铺盘底，虾开背去虾线。","蒜末加生抽、油拌成蒜蓉酱。","虾放粉丝上，铺蒜蓉酱，蒸8分钟，淋热油。"]}];
+{name:"蒜蓉粉丝虾",cat:"肉菜",time:20,diff:"中等",ings:[["虾",8,"只"],["粉丝",1,"把"],["蒜",5,"瓣"]],steps:["粉丝泡软铺盘底，虾开背去虾线。","蒜末加生抽、油拌成蒜蓉酱。","虾放粉丝上，铺蒜蓉酱，蒸8分钟，淋热油。"]},
+{name:"糖醋排骨",cat:"肉菜",time:35,diff:"中等",ings:[["排骨",500,"克"],["冰糖",30,"克"],["醋",2,"勺"],["生抽",1,"勺"],["生姜",1,"块"]],steps:["排骨冷水下锅焯水洗净。","少油下冰糖炒出糖色，下排骨翻炒上色。","加生抽、醋和开水，小火炖30分钟。","大火收汁，撒芝麻出锅。"]},
+{name:"酸菜鱼",cat:"肉菜",time:30,diff:"中等",ings:[["草鱼",400,"克"],["酸菜",200,"克"],["干辣椒",5,"个"],["花椒",10,"克"],["生姜",1,"块"],["蒜",4,"瓣"]],steps:["鱼片加盐、蛋清、淀粉抓匀腌15分钟。","热油爆香姜蒜、花椒、干辣椒，下酸菜炒香。","加水烧开，下鱼片烫熟。","连汤盛出，淋热油激香。"]},
+{name:"水煮鱼",cat:"肉菜",time:30,diff:"中等",ings:[["草鱼",400,"克"],["豆芽",200,"克"],["干辣椒",8,"个"],["花椒",10,"克"],["豆瓣酱",1,"勺"],["蒜",4,"瓣"]],steps:["鱼片加盐、淀粉抓匀，豆芽焯水铺碗底。","热油炒豆瓣酱、姜蒜、花椒，下水烧开。","下鱼片烫1分钟，连汤倒入碗中。","面上放干辣椒、花椒，淋热油。"]},
+{name:"韭菜炒蛋",cat:"快手菜",time:10,diff:"简单",ings:[["韭菜",200,"克"],["鸡蛋",3,"个"]],steps:["韭菜洗净切段，鸡蛋打散加盐。","热油炒蛋液成块盛出。","下韭菜大火快炒断生。","回锅鸡蛋，加盐调味。"]},
+{name:"红烧茄子",cat:"素菜",time:20,diff:"简单",ings:[["茄子",2,"个"],["蒜",4,"瓣"],["葱",1,"根"]],steps:["茄子切滚刀块，撒盐腌10分钟挤去水分。","热油煎茄子至两面金黄盛出。","爆香蒜末，下茄子，加生抽、糖、少许水。","收汁撒葱花。"]},
+{name:"清蒸鲈鱼",cat:"肉菜",time:20,diff:"简单",ings:[["鲈鱼",1,"条"],["生姜",1,"块"],["葱",2,"根"]],steps:["鲈鱼去鳞去内脏，两面各划三刀。","鱼身铺姜丝，水开上锅蒸8分钟。","倒掉盘中腥水，铺新葱丝。","淋生抽，浇热油。"]},
+{name:"白灼虾",cat:"肉菜",time:12,diff:"简单",ings:[["虾",300,"克"],["生姜",1,"块"],["葱",1,"根"]],steps:["虾剪去虾须洗净，姜切片。","水烧开放姜片、葱段、料酒。","下虾煮2分钟变红捞出。","配生抽蘸食。"]},
+{name:"干锅花菜",cat:"素菜",time:18,diff:"简单",ings:[["花菜",1,"颗"],["五花肉",100,"克"],["干辣椒",3,"个"],["蒜",3,"瓣"]],steps:["花菜掰小朵，焯水1分钟捞出。","五花肉煸出油，下蒜、干辣椒。","下花菜大火翻炒，加生抽、盐。"]},
+{name:"手撕包菜",cat:"素菜",time:12,diff:"简单",ings:[["包菜",0.5,"颗"],["干辣椒",3,"个"],["蒜",3,"瓣"]],steps:["包菜手撕成片洗净，蒜切片。","热油爆香蒜、干辣椒。","下包菜大火快炒，加醋、生抽、盐。"]},
+{name:"西红柿蛋汤",cat:"汤",time:12,diff:"简单",ings:[["西红柿",2,"个"],["鸡蛋",2,"个"],["葱",1,"根"]],steps:["西红柿切块，鸡蛋打散。","热油炒西红柿出汁，加水烧开。","淋入蛋液成蛋花，加盐。","撒葱花，滴香油。"]},
+{name:"番茄牛腩",cat:"肉菜",time:70,diff:"中等",ings:[["番茄",3,"个"],["牛腩",500,"克"],["洋葱",0.5,"个"],["生姜",1,"块"]],steps:["牛腩切块焯水，番茄切块。","热油炒香洋葱、姜，下番茄炒出汁。","下牛腩、生抽、冰糖，加开水炖1小时。","加盐调味收汁。"]},
+{name:"盐水鸭",cat:"肉菜",time:60,diff:"中等",ings:[["鸭",0.5,"只"],["生姜",1,"块"],["葱",2,"根"],["花椒",10,"克"]],steps:["鸭洗净，用盐、花椒抹匀腌2小时。","水烧开，下鸭、姜、葱，小火煮40分钟。","关火焖15分钟捞出晾凉。","斩块装盘。"]},
+{name:"白切鸡",cat:"肉菜",time:40,diff:"简单",ings:[["鸡",0.5,"只"],["生姜",1,"块"],["葱",2,"根"]],steps:["水烧开，下姜、葱、料酒，放整鸡。","小火煮15分钟，关火焖10分钟。","捞出过凉水，斩块。","配姜葱蓉蘸食。"]},
+{name:"卤牛肉",cat:"肉菜",time:90,diff:"中等",ings:[["牛肉",500,"克"],["生姜",1,"块"],["葱",2,"根"],["冰糖",20,"克"]],steps:["牛肉整块焯水，洗净。","加水、卤料包、生抽、老抽、冰糖、姜葱。","小火卤1小时，关火浸泡2小时。","捞出切片。"]},
+{name:"凉拌木耳",cat:"素菜",time:15,diff:"简单",ings:[["黑木耳",50,"克"],["蒜",3,"瓣"],["香菜",1,"根"]],steps:["木耳泡发洗净，沸水焯2分钟过凉。","蒜末、醋、生抽、香油、辣椒油调汁。","木耳拌入料汁，撒香菜。"]},
+{name:"清炒豆芽",cat:"素菜",time:10,diff:"简单",ings:[["豆芽",300,"克"],["蒜",3,"瓣"],["干辣椒",2,"个"]],steps:["豆芽洗净，蒜切片。","热油爆香蒜、干辣椒。","下豆芽大火快炒，加醋、盐。"]},
+{name:"干煸豆角",cat:"素菜",time:20,diff:"简单",ings:[["豆角",300,"克"],["猪肉",100,"克"],["干辣椒",3,"个"],["蒜",3,"瓣"]],steps:["豆角切段，热油煸至起皱盛出。","炒肉末，下蒜、干辣椒。","回锅豆角，加生抽、盐翻炒。"]},
+{name:"虎皮青椒",cat:"素菜",time:15,diff:"简单",ings:[["青椒",4,"个"],["蒜",3,"瓣"]],steps:["青椒去籽拍扁，干锅小火煎至起虎皮。","下蒜末、生抽、醋、糖。","翻炒均匀出锅。"]},
+{name:"酿豆腐",cat:"肉菜",time:25,diff:"中等",ings:[["豆腐",1,"块"],["猪肉",150,"克"],["葱",1,"根"],["生姜",1,"块"]],steps:["猪肉剁末，加葱姜、生抽、淀粉拌匀。","豆腐切块挖洞，酿入肉馅。","热油煎酿豆腐至两面金黄。","加少许水、生抽，小火焖5分钟。"]},
+{name:"煎豆腐",cat:"素菜",time:15,diff:"简单",ings:[["豆腐",1,"块"],["葱",1,"根"],["蒜",3,"瓣"]],steps:["豆腐切片，热油煎至两面金黄。","下蒜末、生抽、糖。","加少许水收汁，撒葱花。"]},
+{name:"回锅肉",cat:"肉菜",time:25,diff:"中等",ings:[["五花肉",300,"克"],["青椒",2,"个"],["蒜苗",2,"根"],["豆瓣酱",1,"勺"]],steps:["五花肉整块煮20分钟，晾凉切片。","热油下肉片煸至卷边。","下豆瓣酱、青椒、蒜苗翻炒，加糖调味。"]},
+{name:"鱼香肉丝",cat:"肉菜",time:20,diff:"简单",ings:[["猪肉",200,"克"],["胡萝卜",0.5,"根"],["青椒",1,"个"],["蒜",3,"瓣"]],steps:["猪肉切丝，加生抽、淀粉腌10分钟。","胡萝卜、青椒切丝，调鱼香汁。","热油炒肉丝变色盛出。","爆香蒜，下配菜翻炒，倒汁收浓。"]},
+{name:"白灼菜心",cat:"素菜",time:10,diff:"简单",ings:[["菜心",300,"克"],["蒜",3,"瓣"]],steps:["菜心洗净，沸水加盐和油焯1分钟。","捞出装盘，铺蒜末。","淋生抽，浇热油。"]},
+{name:"蒜蓉生菜",cat:"素菜",time:8,diff:"简单",ings:[["生菜",300,"克"],["蒜",4,"瓣"]],steps:["生菜洗净，沸水焯30秒捞出。","热油爆香蒜末，加生抽、蚝油。","淋在生菜上即可。"]},
+{name:"干锅土豆片",cat:"素菜",time:20,diff:"简单",ings:[["土豆",2,"个"],["五花肉",100,"克"],["干辣椒",3,"个"]],steps:["土豆切片泡水，热油煎至金黄。","五花肉煸出油，下干辣椒。","下土豆片翻炒，加生抽、盐。"]},
+{name:"海带排骨汤",cat:"汤",time:70,diff:"简单",ings:[["海带",100,"克"],["排骨",400,"克"],["生姜",1,"块"]],steps:["海带泡发切块，排骨焯水。","排骨加姜片炖40分钟。","下海带再炖20分钟，加盐。"]},
+{name:"冬瓜虾仁汤",cat:"汤",time:20,diff:"简单",ings:[["虾",200,"克"],["冬瓜",300,"克"],["生姜",1,"块"]],steps:["虾去壳，冬瓜切块。","水烧开，下姜片、冬瓜煮10分钟。","下虾仁煮2分钟，加盐。"]},
+{name:"香菇滑鸡",cat:"肉菜",time:20,diff:"简单",ings:[["鸡腿",2,"只"],["香菇",6,"朵"],["生姜",1,"块"],["葱",1,"根"]],steps:["鸡腿去骨切块，加生抽、淀粉腌15分钟。","香菇切片，姜切片。","热油炒鸡块变色，下香菇。","加水焖5分钟，撒葱花。"]},
+{name:"蚝油牛肉",cat:"肉菜",time:15,diff:"简单",ings:[["牛肉",300,"克"],["生菜",200,"克"],["蒜",3,"瓣"]],steps:["牛肉切片，加生抽、淀粉腌10分钟。","生菜铺盘底。","热油爆香蒜，炒牛肉变色。","加蚝油翻炒，盖在生菜上。"]},
+{name:"番茄龙利鱼",cat:"肉菜",time:20,diff:"简单",ings:[["龙利鱼",300,"克"],["番茄",2,"个"],["生姜",1,"块"]],steps:["龙利鱼切块，加盐、料酒腌10分钟。","番茄切块炒出汁。","下鱼块，加水小火煮5分钟。","加盐调味。"]}];
 function hasIng(name){return state.items.some(it=>it.name.includes(name)||name.includes(it.name));}
 function matchInfo(r){let have=0;const miss=[],has=[];r.ings.forEach(([n])=>{if(hasIng(n)){have++;has.push(n);}else miss.push(n);});return{have,total:r.ings.length,pct:Math.round(have/r.ings.length*100),miss,has};}
 function soonFirst(a,b){const da=daysLeft(a),db=daysLeft(b);const va=da===null?9999:da,vb=db===null?9999:db;return va-vb;}
@@ -337,7 +368,7 @@ function soonFirst(a,b){const da=daysLeft(a),db=daysLeft(b);const va=da===null?9
 /* ============ 智能解析：从一句话里识别名称、数量、单位、保质期/到期日、位置 ============ */
 function parseSmart(text){
   let t=(text||"").trim();if(!t)return null;
-  const out={name:"",qty:null,unit:"个",days:null,expiry:null,loc:null};
+  const out={name:"",qty:null,unit:"个",days:null,expiry:null,loc:null,cost:null};
   let m=t.match(/(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
   if(m){out.expiry=m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");t=t.replace(m[0],"");}
   else{m=t.match(/(\d{1,2})月(\d{1,2})[日号]/);if(m){const y=new Date().getFullYear();out.expiry=y+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0");t=t.replace(m[0],"");}}
@@ -346,6 +377,7 @@ function parseSmart(text){
   if(/冷冻/.test(t)){out.loc="冷冻";t=t.replace(/冷冻/g,"");}
   else if(/冷藏/.test(t)){out.loc="冷藏";t=t.replace(/冷藏/g,"");}
   else if(/常温/.test(t)){out.loc="常温";t=t.replace(/常温/g,"");}
+  m=t.match(/(?:¥|￥)?(\d+(?:\.\d+)?)\s*元/);if(m){out.cost=+m[1];t=t.replace(m[0],"");}
   m=t.match(/(\d+(?:\.\d+)?)\s*(个|只|盒|袋|斤|克|千克|公斤|升|毫升|瓶|根|把|颗|包|条|块|罐)/);
   if(m){out.qty=+m[1];out.unit=m[2];t=t.replace(m[0],"");}
   else{m=t.match(/(\d+(?:\.\d+)?)/);if(m){out.qty=+m[1];t=t.replace(m[0],"");}}
@@ -385,7 +417,7 @@ function expiryBadge(it){
 }
 function foodEmoji(n){if(/蛋/.test(n))return"🥚";if(/肉|鸡|牛|猪|鱼|虾/.test(n))return"🥩";if(/奶|酸奶/.test(n))return"🥛";if(/菜|菠菜|生菜/.test(n))return"🥬";if(/番茄|西红柿/.test(n))return"🍅";if(/水果|苹果|香蕉/.test(n))return"🍎";if(/米|饭|面/.test(n))return"🍚";return"🥗";}
 /* 食材图标（完整版）：按名称关键词配 emoji，长词在前，没有命中用通用餐盘 */
-const FOOD_ICON={"西红柿":"🍅","番茄":"🍅","鸡胸肉":"🍗","鸡翅":"🍗","鸡腿":"🍗","五花肉":"🥩","里脊":"🥩","火腿":"🥓","培根":"🥓","虾仁":"🦐","三文鱼":"🐟","鱿鱼":"🦑","金针菇":"🍄","黑木耳":"🍄","木耳":"🍄","海带":"🌊","紫菜":"🌊","豆腐干":"🍲","豆腐":"🍲","豆浆":"🥛","鸡蛋":"🥚","鸭蛋":"🥚","牛奶":"🥛","酸奶":"🥛","芝士":"🧀","黄油":"🧈","猪肉":"🥩","牛肉":"🥩","羊肉":"🥩","鸡肉":"🍗","排骨":"🍖","虾":"🦐","鱼":"🐟","土豆":"🥔","洋葱":"🧅","胡萝卜":"🥕","青椒":"🫑","黄瓜":"🥒","茄子":"🍆","白菜":"🥬","生菜":"🥬","菠菜":"🥬","西兰花":"🥦","香菇":"🍄","蘑菇":"🍄","玉米":"🌽","南瓜":"🎃","冬瓜":"🥬","豆角":"🫛","芹菜":"🥬","韭菜":"🥬","大蒜":"🧄","生姜":"🫚","香菜":"🌿","辣椒":"🌶️","干辣椒":"🌶️","苹果":"🍎","香蕉":"🍌","橙子":"🍊","葡萄":"🍇","草莓":"🍓","米饭":"🍚","面条":"🍜","挂面":"🍜","面粉":"🌾","馒头":"🍞","面包":"🍞","饺子":"🥟","粉丝":"🍜","花生":"🥜","瓜子":"🥜","核桃":"🥜","腰果":"🥜","杏仁":"🥜","开心果":"🥜","坚果":"🥜","冰糖":"🍬","糖":"🍬","蜂蜜":"🍯","咖啡":"☕","茶":"🍵","饮料":"🥤","果汁":"🧃","可乐":"🥤","啤酒":"🍺","红酒":"🍷","白酒":"🥃","酒":"🍷","米":"🍚","面":"🍜","粥":"🍚","燕麦":"🌾","包子":"🥟","橘子":"🍊","桔子":"🍊","柠檬":"🍋","梨":"🍐","桃子":"🍑","桃":"🍑","柚子":"🍊","菠萝":"🍍","芒果":"🥭","樱桃":"🍒","哈密瓜":"🍈","椰子":"🥥","萝卜":"🥕","白萝卜":"🥕","丝瓜":"🥒","苦瓜":"🥒","莴笋":"🥬","芦笋":"🥬","茼蒿":"🥬","空心菜":"🥬","油菜":"🥬","油麦菜":"🥬","葱":"🧅","大葱":"🧅","小葱":"🧅","鸭肉":"🍗","鸭":"🍗","鹅肉":"🍗","螃蟹":"🦀","蟹":"🦀","扇贝":"🦪","生蚝":"🦪","墨鱼":"🦑","章鱼":"🐙","龙虾":"🦞","鹅蛋":"🥚","奶酪":"🧀","黄豆":"🫘","绿豆":"🫘","红豆":"🫘","豆":"🫘","鸡":"🍗","牛":"🥩","猪":"🥩","羊":"🥩","鹅":"🍗","兔":"🥩","红薯":"🍠","地瓜":"🍠","山药":"🍠","豆芽":"🫛","猕猴桃":"🥝","蓝莓":"🫐","杏":"🍑","枣":"🌰","栗子":"🌰","香肠":"🌭","腊肠":"🌭","午餐肉":"🥩","丸子":"🍢","年糕":"🍡","汤圆":"🍡","粽子":"🍙","月饼":"🥮","米粉":"🍜","河粉":"🍜","油条":"🥖","烧饼":"🥖","花卷":"🥖","馄饨":"🥟","云吞":"🥟","腐竹":"🍲","银耳":"🍄","鸭血":"🍲","西芹":"🥬","香芹":"🥬","芥蓝":"🥬","芹":"🥬","姜":"🫚","蒜":"🧄","韭":"🥬","茴香":"🌿","薄荷":"🌿","紫苏":"🌿","爆米花":"🍿","蔬菜":"🥬","青菜":"🥬","水果":"🍎","西瓜":"🍉","肉":"🥩","蛋":"🥚","奶":"🥛","瓜":"🥒","菜":"🥬","果":"🍎"};
+const FOOD_ICON={"西红柿":"🍅","番茄":"🍅","鸡胸肉":"🍗","鸡翅":"🍗","鸡腿":"🍗","五花肉":"🥩","里脊":"🥩","火腿":"🥓","培根":"🥓","虾仁":"🦐","三文鱼":"🐟","鱿鱼":"🦑","金针菇":"🍄","黑木耳":"🍄","木耳":"🍄","海带":"🌊","紫菜":"🌊","豆腐干":"🍲","豆腐":"🍲","豆浆":"🥛","鸡蛋":"🥚","鸭蛋":"🥚","牛奶":"🥛","酸奶":"🥛","芝士":"🧀","黄油":"🧈","猪肉":"🥩","牛肉":"🥩","羊肉":"🥩","鸡肉":"🍗","排骨":"🍖","虾":"🦐","鱼":"🐟","土豆":"🥔","洋葱":"🧅","胡萝卜":"🥕","青椒":"🫑","黄瓜":"🥒","茄子":"🍆","白菜":"🥬","生菜":"🥬","菠菜":"🥬","西兰花":"🥦","香菇":"🍄","蘑菇":"🍄","玉米":"🌽","南瓜":"🎃","冬瓜":"🥬","豆角":"🫛","芹菜":"🥬","韭菜":"🥬","大蒜":"🧄","生姜":"🫚","香菜":"🌿","辣椒":"🌶️","干辣椒":"🌶️","苹果":"🍎","香蕉":"🍌","橙子":"🍊","葡萄":"🍇","草莓":"🍓","米饭":"🍚","面条":"🍜","挂面":"🍜","面粉":"🌾","馒头":"🍞","面包":"🍞","饺子":"🥟","粉丝":"🍜","花生":"🥜","瓜子":"🥜","核桃":"🥜","腰果":"🥜","杏仁":"🥜","开心果":"🥜","坚果":"🥜","冰糖":"🍬","糖":"🍬","蜂蜜":"🍯","咖啡":"☕","茶":"🍵","饮料":"🥤","果汁":"🧃","可乐":"🥤","啤酒":"🍺","红酒":"🍷","白酒":"🥃","酒":"🍷","米":"🍚","面":"🍜","粥":"🍚","燕麦":"🌾","包子":"🥟","橘子":"🍊","桔子":"🍊","柠檬":"🍋","梨":"🍐","桃子":"🍑","桃":"🍑","柚子":"🍊","菠萝":"🍍","芒果":"🥭","樱桃":"🍒","哈密瓜":"🍈","椰子":"🥥","萝卜":"🥕","白萝卜":"🥕","丝瓜":"🥒","苦瓜":"🥒","莴笋":"🥬","芦笋":"🥬","茼蒿":"🥬","空心菜":"🥬","油菜":"🥬","油麦菜":"🥬","葱":"🧅","大葱":"🧅","小葱":"🧅","鸭肉":"🍗","鸭":"🍗","鹅肉":"🍗","螃蟹":"🦀","蟹":"🦀","扇贝":"🦪","生蚝":"🦪","墨鱼":"🦑","章鱼":"🐙","龙虾":"🦞","鹅蛋":"🥚","奶酪":"🧀","黄豆":"🫘","绿豆":"🫘","红豆":"🫘","豆":"🫘","鸡":"🍗","牛":"🥩","猪":"🥩","羊":"🥩","鹅":"🍗","兔":"🥩","红薯":"🍠","地瓜":"🍠","山药":"🍠","豆芽":"🫛","猕猴桃":"🥝","蓝莓":"🫐","杏":"🍑","枣":"🌰","栗子":"🌰","香肠":"🌭","腊肠":"🌭","午餐肉":"🥩","丸子":"🍢","年糕":"🍡","汤圆":"🍡","粽子":"🍙","月饼":"🥮","米粉":"🍜","河粉":"🍜","油条":"🥖","烧饼":"🥖","花卷":"🥖","馄饨":"🥟","云吞":"🥟","腐竹":"🍲","银耳":"🍄","鸭血":"🍲","西芹":"🥬","香芹":"🥬","芥蓝":"🥬","芹":"🥬","姜":"🫚","蒜":"🧄","韭":"🥬","茴香":"🌿","薄荷":"🌿","紫苏":"🌿","爆米花":"🍿","芋头":"🥔","莲藕":"🥔","荸荠":"🥔","茭白":"🥬","苋菜":"🥬","芥菜":"🥬","雪里蕻":"🥬","螺丝椒":"🌶️","小米椒":"🌶️","彩椒":"🫑","甜椒":"🫑","西葫芦":"🥒","佛手瓜":"🥒","豇豆":"🫛","毛豆":"🫛","蚕豆":"🫛","豌豆":"🫛","荷兰豆":"🫛","四季豆":"🫛","玉米笋":"🌽","竹笋":"🥬","平菇":"🍄","草菇":"🍄","杏鲍菇":"🍄","茶树菇":"🍄","口蘑":"🍄","鸡腿菇":"🍄","海鲜菇":"🍄","裙带菜":"🥬","圣女果":"🍅","小番茄":"🍅","水萝卜":"🥕","樱桃萝卜":"🥕","甜菜根":"🍠","菜心":"🥬","上海青":"🥬","苦菊":"🥬","罗马生菜":"🥬","羽衣甘蓝":"🥬","芝麻菜":"🥬","折耳根":"🥬","罗勒":"🌿","迷迭香":"🌿","百里香":"🌿","香茅":"🌿","荠菜":"🥬","香椿":"🌿","豌豆苗":"🫛","蒜黄":"🧄","韭苔":"🥬","卷心菜":"🥬","洋白菜":"🥬","包菜":"🥬","圆白菜":"🥬","紫甘蓝":"🥬","黄花菜":"🌼","杨梅":"🍒","荔枝":"🍒","龙眼":"🍇","桂圆":"🍇","石榴":"🍎","火龙果":"🍈","百香果":"🍈","榴莲":"🥥","山竹":"🍇","释迦":"🍈","莲雾":"🍎","杨桃":"🍈","枇杷":"🍑","李子":"🍑","无花果":"🍈","柿子":"🍅","椰青":"🥥","金桔":"🍊","车厘子":"🍒","黑布林":"🍑","桑葚":"🍇","树莓":"🍇","黑莓":"🍇","蔓越莓":"🍇","芭乐":"🍈","木瓜":"🍈","牛油果":"🥑","菠萝蜜":"🍍","驴肉":"🥩","鸽子":"🍗","鹌鹑":"🍗","火鸡":"🍗","牛排":"🥩","牛腩":"🥩","牛腱":"🥩","牛尾":"🥩","牛肚":"🥩","牛百叶":"🥩","毛肚":"🥩","猪蹄":"🥩","猪肚":"🥩","猪肝":"🥩","猪心":"🥩","猪腰":"🥩","猪大肠":"🥩","猪耳朵":"🥩","猪头肉":"🥩","梅花肉":"🥩","腱子肉":"🥩","鸡爪":"🍗","鸡胗":"🍗","鸡肝":"🍗","鸡心":"🍗","鸭脖":"🍗","鸭掌":"🍗","鸭肠":"🍗","猪血":"🍲","羊排":"🥩","羊蝎子":"🥩","羊肉卷":"🥩","牛肉卷":"🥩","肥牛":"🥩","羔羊肉":"🥩","腊肉":"🥓","咸肉":"🥓","酱肉":"🥩","烤鸭":"🍗","烧鸡":"🍗","白斩鸡":"🍗","卤味":"🍗","卤蛋":"🥚","黄鳝":"🐟","泥鳅":"🐟","甲鱼":"🐢","田螺":"🐚","海螺":"🐚","花甲":"🦪","蛤蜊":"🦪","文蛤":"🦪","贻贝":"🦪","淡菜":"🦪","鲍鱼":"🦪","海参":"🦪","海蜇":"🪼","虾米":"🦐","蟹钳":"🦀","蟹肉":"🦀","蟹黄":"🦀","蟹粉":"🦀","牡蛎":"🦪","干贝":"🦪","瑶柱":"🦪","鱼丸":"🍢","虾丸":"🍢","蟹棒":"🦀","鱼豆腐":"🍢","鱼片":"🐟","鱼头":"🐟","鱼尾":"🐟","鱼籽":"🍣","咸鸭蛋":"🥚","皮蛋":"🥚","松花蛋":"🥚","鹌鹑蛋":"🥚","奶粉":"🥛","黄油":"🧈","奶油":"🧈","炼乳":"🥛","豆皮":"🍲","绿豆芽":"🫛","黄豆芽":"🫛","千张":"🍲","百叶":"🍲","素鸡":"🍲","豆腐脑":"🍲","豆腐花":"🍲","小米":"🍚","糯米":"🍚","黑米":"🍚","糙米":"🍚","薏米":"🌾","高粱":"🌾","荞麦":"🌾","藜麦":"🌾","玉米面":"🌽","小麦":"🌾","淀粉":"🌾","生粉":"🌾","红薯粉":"🍜","绿豆粉":"🍜","藕粉":"🍚","芝麻糊":"🍚","刀削面":"🍜","担担面":"🍜","热干面":"🍜","炸酱面":"🍜","凉面":"🍜","凉皮":"🍜","米线":"🍜","肠粉":"🍜","春卷":"🌯","烧麦":"🥟","小笼包":"🥟","生煎包":"🥟","煎饺":"🥟","锅贴":"🥟","馅饼":"🥟","肉夹馍":"🥙","凉粉":"🍮","油饼":"🥞","糖饼":"🥞","糖糕":"🥞","糍粑":"🍡","发糕":"🍰","马拉糕":"🍰","蛋糕":"🍰","饼干":"🍪","曲奇":"🍪","威化":"🍪","薯片":"🍟","松子":"🥜","榛子":"🥜","夏威夷果":"🥜","碧根果":"🥜","巴旦木":"🥜","葡萄干":"🍇","枸杞":"🍒","莲子":"🥜","吐司":"🍞","三明治":"🥪","汉堡":"🍔","披萨":"🍕","意面":"🍝","通心粉":"🍝","薯条":"🍟","鸡块":"🍗","炸鸡":"🍗","烤串":"🍢","烤肉":"🥩","火锅":"🍲","麻辣烫":"🍲","冒菜":"🍲","串串":"🍢","关东煮":"🍢","寿司":"🍣","刺身":"🍣","天妇罗":"🍤","咖喱饭":"🍛","盖浇饭":"🍚","炒饭":"🍚","蛋炒饭":"🍚","扬州炒饭":"🍚","煲仔饭":"🍚","石锅拌饭":"🍚","卤肉饭":"🍚","白米饭":"🍚","水饺":"🥟","蒸饺":"🥟","生煎":"🥟","灌汤包":"🥟","叉烧包":"🥟","奶黄包":"🥟","豆沙包":"🥟","菜包":"🥟","肉包":"🥟","粉条":"🍜","宽粉":"🍜","苕粉":"🍜","乌冬面":"🍜","荞麦面":"🍜","元宵":"🍡","青团":"🍡","饼":"🥞","蛋挞":"🥧","蛋黄酥":"🥮","肉松":"🥩","肉脯":"🥩","牛肉干":"🥩","猪肉干":"🥩","鱿鱼丝":"🦑","海苔":"🥬","辣条":"🌶️","虾条":"🦐","米饼":"🍘","仙贝":"🍘","锅巴":"🍘","火腿肠":"🌭","罐头":"🥫","八宝粥":"🍚","银耳羹":"🍲","绿豆沙":"🥤","红豆沙":"🥤","地三鲜":"🍆","盐":"🧂","红糖":"🍬","酱油":"🍶","生抽":"🍶","老抽":"🍶","醋":"🍶","香醋":"🍶","陈醋":"🍶","料酒":"🍶","蚝油":"🍶","辣椒酱":"🌶️","豆瓣酱":"🌶️","甜面酱":"🍶","番茄酱":"🍅","沙拉酱":"🥗","蛋黄酱":"🥗","芝麻酱":"🥜","花生酱":"🥜","芥末":"🌿","胡椒":"🧂","花椒":"🌶️","八角":"⭐","桂皮":"🌿","香叶":"🌿","草果":"🌿","小茴香":"🌿","孜然":"🌿","姜粉":"🫚","蒜粉":"🧄","咖喱":"🍛","咖喱粉":"🍛","味精":"🧂","鸡精":"🧂","鱼露":"🍶","甜辣酱":"🌶️","油":"🍶","香油":"🍶","菜籽油":"🍶","花生油":"🍶","玉米油":"🍶","葵花籽油":"🍶","橄榄油":"🍶","猪油":"🍶","牛油":"🧈","辣椒油":"🌶️","豆腐乳":"🍲","梅干菜":"🥬","雪菜":"🥬","萝卜干":"🥕","水":"💧","矿泉水":"💧","纯净水":"💧","苏打水":"💧","雪碧":"🥤","芬达":"🥤","汽水":"🥤","黄酒":"🍶","米酒":"🍶","清酒":"🍶","伏特加":"🥃","威士忌":"🥃","白兰地":"🥃","朗姆酒":"🥃","葡萄酒":"🍷","香槟":"🍾","奶茶":"🧋","拿铁":"☕","美式":"☕","摩卡":"☕","卡布奇诺":"☕","绿茶":"🍵","红茶":"🍵","乌龙茶":"🍵","普洱茶":"🍵","茉莉花茶":"🍵","菊花茶":"🍵","花茶":"🍵","橙汁":"🧃","苹果汁":"🧃","葡萄汁":"🧃","椰汁":"🥥","豆奶":"🥛","优酸乳":"🥛","旺仔":"🥛","AD钙奶":"🥛","可可":"🍫","巧克力":"🍫","奶糖":"🍬","水果糖":"🍬","薄荷糖":"🍬","口香糖":"🍬","棒棒糖":"🍭","棉花糖":"🍭","果冻":"🍮","布丁":"🍮","冰淇淋":"🍦","雪糕":"🍦","冰棍":"🍦","刨冰":"🍧","酸梅汤":"🥤","绿豆汤":"🥤","凉茶":"🍵","乳":"🥛","柑":"🍊","桔":"🍊","甘蔗":"🍬","银杏":"🥜","牛蛙":"🐸","螺蛳粉":"🍜","葱花饼":"🥞","鱼香肉丝":"🥩","红烧肉":"🥩","糖醋排骨":"🥩","酸菜鱼":"🐟","水煮鱼":"🐟","宫保鸡丁":"🍗","番茄炒蛋":"🍅","韭菜炒蛋":"🥚","青椒肉丝":"🥩","红烧茄子":"🍆","清蒸鱼":"🐟","白灼虾":"🦐","干锅花菜":"🥬","手撕包菜":"🥬","西红柿蛋汤":"🍲","紫菜蛋花汤":"🍲","冬瓜排骨汤":"🍲","玉米排骨汤":"🍲","番茄牛腩":"🥩","土豆炖牛肉":"🥩","红烧排骨":"🥩","可乐鸡翅":"🍗","盐水鸭":"🍗","白切鸡":"🍗","卤牛肉":"🥩","凉拌黄瓜":"🥒","拍黄瓜":"🥒","凉拌木耳":"🍄","凉拌海带":"🥬","炒青菜":"🥬","炒菠菜":"🥬","蒜蓉西兰花":"🥦","清炒豆芽":"🫛","炒土豆丝":"🥔","酸辣土豆丝":"🥔","干煸豆角":"🫛","虎皮青椒":"🫑","酿豆腐":"🍲","酿茄子":"🍆","煎豆腐":"🍲","葱油饼":"🥞","鸡蛋饼":"🥚","煎饼":"🥞","手抓饼":"🥞","蔬菜":"🥬","青菜":"🥬","水果":"🍎","西瓜":"🍉","肉":"🥩","蛋":"🥚","奶":"🥛","瓜":"🥒","菜":"🥬","果":"🍎"};
 const LOC_ICON={"冷藏":"🧊","冷冻":"❄️","常温":"🌡️"};
 function iconFor(name){let best="🍽️",bl=0;for(const k in FOOD_ICON){if(name.includes(k)&&k.length>bl){best=FOOD_ICON[k];bl=k.length;}}return best;}
 function renderFridge(){
@@ -408,7 +440,7 @@ function renderFridge(){
         +expiryBadge(it)
         +'</div>'
         +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px">'
-        +(it.cost!=null&&it.cost!==""?'<span class="hint">购买金额 ¥'+(+it.cost).toFixed(2)+'</span>':'<span></span>')
+        +(it.cost!=null&&it.cost!==""?'<span class="hint">购买金额 ¥'+(+it.cost).toFixed(2)+(it.qty>1?'（单价 ¥'+(+it.cost/it.qty).toFixed(2)+'）':'')+'</span>':'<span></span>')
         +'<div style="display:flex;align-items:center;gap:8px">'
         +'<div class="qty-ctl"><button data-act="dec" data-id="'+it.id+'" aria-label="减少">−</button><span>'+it.qty+' '+esc(it.unit)+'</span><button data-act="inc" data-id="'+it.id+'" aria-label="增加">＋</button></div>'
         +'<button class="btn btn-g btn-sm" data-act="edit" data-id="'+it.id+'"><svg class="btn-icon" style="width:14px;height:14px"><use href="#i-pen"/></svg>修改</button>'
@@ -487,13 +519,20 @@ function editItem(id){
   const it=state.items.find(x=>x.id===id);if(!it)return;
   $("modalBox").innerHTML='<button class="close-x" id="modalClose"><svg class="ui-icon" style="width:16px;height:16px;stroke-width:2.2"><use href="#i-x"/></svg></button><h2>修改「'+esc(it.name)+'」</h2>'
     +'<label>数量</label><input id="eQty" type="number" min="0" step="any" value="'+it.qty+'">'
+    +'<label>购买金额（总价 ¥）</label><input id="eCost" type="number" min="0" step="0.01" value="'+(it.cost!=null&&it.cost!==""?it.cost:"")+'"><div class="hint" id="eCostHint"></div>'
     +'<label>到期日</label><input id="eExp" type="date" value="'+esc(it.expiry||"")+'">'
     +'<label>存放位置</label><select id="eLoc"><option'+(it.loc==="冷藏"?" selected":"")+'>冷藏</option><option'+(it.loc==="冷冻"?" selected":"")+'>冷冻</option><option'+(it.loc==="常温"?" selected":"")+'>常温</option></select>'
     +'<button class="btn btn-p btn-block" id="eSave">保存修改</button>';
   $("modalBg").classList.add("open");
   $("modalClose").onclick=closeModal;
+  const origQty=it.qty,origCost=(it.cost!=null&&it.cost!=="")?+it.cost:null;let costTouched=false;
+  const updEHint=()=>{const q=parseFloat($("eQty").value),c=parseFloat($("eCost").value);$("eCostHint").textContent=(q>1&&c>0)?(q+"共 ¥"+c.toFixed(2)+"，单价约 ¥"+(c/q).toFixed(2)):"";};
+  $("eCost").addEventListener("input",()=>{costTouched=true;updEHint();});
+  $("eQty").addEventListener("input",()=>{if(!costTouched&&origCost!=null){const q=parseFloat($("eQty").value);if(q>0&&origQty>0)$("eCost").value=Math.round(origCost*q/origQty*100)/100;}updEHint();});
+  updEHint();
   $("eSave").onclick=()=>{
     const q=+$("eQty").value;if(isNaN(q)||q<0){toast("数量请填数字");return;}
+    const c=$("eCost").value;it.cost=(c===""?null:+c);
     it.qty=q;it.expiry=$("eExp").value||it.expiry;it.loc=$("eLoc").value;it.guessed=false;
     if(q===0){state.items=state.items.filter(x=>x.id!==id);toast("数量为 0，已从冰箱移除");}
     save();renderAll();closeModal();toast("已保存");
@@ -510,19 +549,25 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 $("smartAddBtn").onclick=()=>{
   const p=parseSmart($("smartInput").value);
   if(!p){toast("没识别出来，试试：鸡蛋12个 保质期30天");return;}
-  const it=addItem(p.name,p.qty,p.unit,p.loc||null,todayStr(),p.days,p.expiry);
-  $("smartTip").textContent="已记入："+it.name+" "+it.qty+it.unit+"（"+it.loc+"，到期 "+it.expiry+(it.guessed?"，保质期为估算":"")+"）";
-  $("smartInput").value="";renderAll();toast("已加入冰箱");
+  const it=addItem(p.name,p.qty,p.unit,p.loc||null,todayStr(),p.days,p.expiry,p.cost);
+  $("smartTip").textContent="已记入："+it.name+" "+it.qty+it.unit+"（"+it.loc+"，到期 "+it.expiry+(it.guessed?"，保质期为估算":"")+"）"+(it.cost!=null&&it.cost!==""?"，共 ¥"+(+it.cost).toFixed(2):"");
+  $("smartInput").value="";renderAll();toast(it.cost!=null&&it.cost!==""&&it.qty>1?("已加入冰箱："+it.qty+it.unit+"共 ¥"+(+it.cost).toFixed(2)+"，单价约 ¥"+(+it.cost/it.qty).toFixed(2)):"已加入冰箱");
 };
 $("smartInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("smartAddBtn").click();});
 $("fName").addEventListener("input",()=>{
   const n=$("fName").value.trim();
   $("shelfHint").textContent=n?("「"+n+"」常见保质期约 "+shelfGuess(n)+" 天（估算值，不填就按这个算，你也可以自己改天数）"):"";
 });
+function updateCostHint(){
+  const q=parseFloat($("fQty").value),c=parseFloat($("fCost").value);
+  $("costHint").textContent=(q>1&&c>0)?(q+$("fUnit").value+"共 ¥"+c.toFixed(2)+"，单价约 ¥"+(c/q).toFixed(2)):"";
+}
+["fQty","fCost"].forEach(i=>$(i).addEventListener("input",updateCostHint));
+$("fUnit").addEventListener("change",updateCostHint);
 $("manualAddBtn").onclick=()=>{
   const name=$("fName").value.trim();if(!name){toast("请先填食材名称");$("fName").focus();return;}
   const days=$("fDays").value?+$("fDays").value:null;
-  addItem(name,$("fQty").value,$("fUnit").value,$("fLoc").value,$("fBuy").value||todayStr(),days,null,$("fCost").value,pendingPhoto);pendingPhoto=null;$("photoPreview").textContent="添加照片后会显示在食材卡片上；离线版暂不自动识别图片文字。";$("fCost").value="";
+  addItem(name,$("fQty").value,$("fUnit").value,$("fLoc").value,$("fBuy").value||todayStr(),days,null,$("fCost").value,pendingPhoto);pendingPhoto=null;$("photoPreview").textContent="添加照片后会显示在食材卡片上；离线版暂不自动识别图片文字。";$("fCost").value="";$("costHint").textContent="";
   ["fName","fQty","fDays"].forEach(i=>$(i).value="");$("shelfHint").textContent="";
   renderAll();toast("已加入冰箱");
 };
@@ -542,7 +587,8 @@ document.addEventListener("click",e=>{
   const act=el.dataset.act,id=el.dataset.id;
   if(act==="inc"||act==="dec"){
     const it=state.items.find(x=>x.id===id);if(!it)return;
-    it.qty+=act==="inc"?1:-1;
+    const old=it.qty;it.qty+=act==="inc"?1:-1;
+    if(it.cost!=null&&it.cost!==""&&old>0&&it.qty>0){it.cost=Math.round((+it.cost)*it.qty/old*100)/100;}
     if(it.qty<=0){state.items=state.items.filter(x=>x.id!==id);toast(it.name+" 已用完，从冰箱移除");}
     save();renderAll();
   }else if(act==="del"){
@@ -562,18 +608,27 @@ document.addEventListener("click",e=>{
   }
 });
 $("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal();});
-$("exportBtn").onclick=async()=>{
-  const text=JSON.stringify(state,null,2);
-  const fname="冰箱吃什么-备份-"+todayStr()+".json";
-  const file=new File([text],fname,{type:"application/json"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
+async function shareTextFile(text,fname,type){
+  const file=new File([text],fname,{type:type||"text/plain"});
+  if(navigator.share){
     try{await navigator.share({files:[file],title:fname});toast("已打开分享，选“存储到文件”保存到手机");return;}
     catch(e){if(e&&e.name==="AbortError")return;}
   }
   const blob=new Blob([text],{type:"application/octet-stream"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("备份已导出，去“文件-下载项”里找");
-};
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("已导出，去“文件-下载项”里找");
+}
+function exportText(){
+  const L=["冰箱吃什么 · 备份 "+todayStr(),"","【冰箱食材】"];
+  if(!state.items.length)L.push("（空）");
+  state.items.forEach(it=>{L.push(it.name+" "+it.qty+it.unit+"（"+it.loc+"）"+"，买于"+it.buy+"，到期"+(it.expiry||"—")+(it.cost!=null&&it.cost!==""?"，购买金额 ¥"+(+it.cost).toFixed(2):"")+(it.photo?"，有照片":""));});
+  L.push("","【待买清单】");
+  if(!state.shopping.length)L.push("（空）");
+  state.shopping.forEach(s=>{L.push((s.done?"✓ ":"")+s.name+" "+s.qty+s.unit);});
+  return L.join("\n");
+}
+$("exportBtn").onclick=()=>shareTextFile(JSON.stringify(state,null,2),"冰箱吃什么-备份-"+todayStr()+".json","application/json");
+$("exportTextBtn").onclick=()=>shareTextFile(exportText(),"冰箱吃什么-备份-"+todayStr()+".txt");
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").addEventListener("change",e=>{
   const f=e.target.files[0];if(!f)return;
