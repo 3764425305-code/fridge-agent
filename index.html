@@ -231,7 +231,7 @@ nav button.on .ui-icon{transform:translateY(-1px);stroke-width:2.2}
   <section id="page-shop" style="display:none">
     <div class="card">
       <h2><svg class="section-icon"><use href="#i-cart"/></svg> 待买清单</h2>
-      <p class="hint">做菜缺的食材一键加入；买回来点「一键存入」就全部存入冰箱；只存某一样，点它前面的 ✓ 再点「存入冰箱」。</p><div class="spend-strip"><div><small>本月食材支出</small><b id="monthSpend">¥0.00</b></div><div><small>已记录采购</small><b id="purchaseCount">0 笔</b></div></div>
+      <p class="hint">做菜缺的食材一键加入；买回来点 ✓ 勾选，再点「一键存入」，勾的就都存入冰箱了；只存某一样，点它前面的 ✓ 再点「存入冰箱」。</p><div class="spend-strip"><div><small>本月食材支出</small><b id="monthSpend">¥0.00</b></div><div><small>已记录采购</small><b id="purchaseCount">0 笔</b></div></div>
       <div style="display:flex;gap:8px;margin-top:10px">
         <input id="shopInput" placeholder="输入要买的食材，如：生姜1块">
         <button class="btn btn-o" style="flex:none" id="shopAddBtn">加入清单</button>
@@ -598,7 +598,7 @@ document.addEventListener("click",e=>{
   else if(act==="tog"){const s=state.shopping.find(x=>x.id===id);if(s){s.done=!s.done;save();renderAll();}}
   else if(act==="shopdel"){const s=state.shopping.find(x=>x.id===id);if(confirm("确定把「"+(s?s.name:"")+"」从待买清单删除吗？")){state.shopping=state.shopping.filter(x=>x.id!==id);save();renderAll();toast("已删除");}}
   else if(act==="clearFridge"){if(confirm("确定清空冰箱里的全部 "+state.items.length+" 种食材吗？清空后无法恢复，建议先导出备份。")){state.items=[];save();renderAll();toast("冰箱已清空");}}
-  else if(act==="storeAll"){const targets=state.shopping;if(!targets.length)return;if(confirm("确定把待买清单的全部 "+targets.length+" 样东西存入冰箱吗？")){targets.forEach(s=>addItem(s.name,s.qty,s.unit,null,todayStr(),null,null));state.shopping=[];save();renderAll();toast("已存入冰箱 "+targets.length+" 样");}}
+  else if(act==="storeAll"){const targets=state.shopping.filter(s=>s.done);if(!targets.length){toast("先点 ✓ 勾选买回来的东西");return;}if(confirm("确定把打勾的 "+targets.length+" 样东西存入冰箱吗？")){targets.forEach(s=>addItem(s.name,s.qty,s.unit,null,todayStr(),null,null));const ids=new Set(targets.map(s=>s.id));state.shopping=state.shopping.filter(x=>!ids.has(x.id));save();renderAll();toast("已存入冰箱 "+targets.length+" 样");}}
   else if(act==="clearShop"){if(confirm("确定清空待买清单的全部 "+state.shopping.length+" 样东西吗？清空后无法恢复。")){state.shopping=[];save();renderAll();toast("待买清单已清空");}}
   else if(act==="photoRemove"){clearPhoto();}
   else if(act==="bought"){
