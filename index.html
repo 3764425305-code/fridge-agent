@@ -385,15 +385,16 @@ function expiryBadge(it){
 }
 function foodEmoji(n){if(/蛋/.test(n))return"🥚";if(/肉|鸡|牛|猪|鱼|虾/.test(n))return"🥩";if(/奶|酸奶/.test(n))return"🥛";if(/菜|菠菜|生菜/.test(n))return"🥬";if(/番茄|西红柿/.test(n))return"🍅";if(/水果|苹果|香蕉/.test(n))return"🍎";if(/米|饭|面/.test(n))return"🍚";return"🥗";}
 /* 食材图标（完整版）：按名称关键词配 emoji，长词在前，没有命中用通用餐盘 */
-const FOOD_ICON={"西红柿":"🍅","番茄":"🍅","鸡胸肉":"🍗","鸡翅":"🍗","鸡腿":"🍗","五花肉":"🥩","里脊":"🥩","火腿":"🥓","培根":"🥓","虾仁":"🦐","三文鱼":"🐟","鱿鱼":"🦑","金针菇":"🍄","黑木耳":"🍄","木耳":"🍄","海带":"🌊","紫菜":"🌊","豆腐干":"🍲","豆腐":"🍲","豆浆":"🥛","鸡蛋":"🥚","鸭蛋":"🥚","牛奶":"🥛","酸奶":"🥛","芝士":"🧀","黄油":"🧈","猪肉":"🥩","牛肉":"🥩","羊肉":"🥩","鸡肉":"🍗","排骨":"🍖","虾":"🦐","鱼":"🐟","土豆":"🥔","洋葱":"🧅","胡萝卜":"🥕","青椒":"🫑","黄瓜":"🥒","茄子":"🍆","白菜":"🥬","生菜":"🥬","菠菜":"🥬","西兰花":"🥦","香菇":"🍄","蘑菇":"🍄","玉米":"🌽","南瓜":"🎃","冬瓜":"🥬","豆角":"🫛","芹菜":"🥬","韭菜":"🥬","大蒜":"🧄","生姜":"🫚","香菜":"🌿","辣椒":"🌶️","干辣椒":"🌶️","苹果":"🍎","香蕉":"🍌","橙子":"🍊","葡萄":"🍇","草莓":"🍓","米饭":"🍚","面条":"🍜","挂面":"🍜","面粉":"🌾","馒头":"🍞","面包":"🍞","饺子":"🥟","粉丝":"🍜","花生":"🥜","冰糖":"🍬","米":"🍚","面":"🍜","蔬菜":"🥬","青菜":"🥬","水果":"🍎","西瓜":"🍉","肉":"🥩","蛋":"🥚","奶":"🥛","瓜":"🥒","菜":"🥬"};
+const FOOD_ICON={"西红柿":"🍅","番茄":"🍅","鸡胸肉":"🍗","鸡翅":"🍗","鸡腿":"🍗","五花肉":"🥩","里脊":"🥩","火腿":"🥓","培根":"🥓","虾仁":"🦐","三文鱼":"🐟","鱿鱼":"🦑","金针菇":"🍄","黑木耳":"🍄","木耳":"🍄","海带":"🌊","紫菜":"🌊","豆腐干":"🍲","豆腐":"🍲","豆浆":"🥛","鸡蛋":"🥚","鸭蛋":"🥚","牛奶":"🥛","酸奶":"🥛","芝士":"🧀","黄油":"🧈","猪肉":"🥩","牛肉":"🥩","羊肉":"🥩","鸡肉":"🍗","排骨":"🍖","虾":"🦐","鱼":"🐟","土豆":"🥔","洋葱":"🧅","胡萝卜":"🥕","青椒":"🫑","黄瓜":"🥒","茄子":"🍆","白菜":"🥬","生菜":"🥬","菠菜":"🥬","西兰花":"🥦","香菇":"🍄","蘑菇":"🍄","玉米":"🌽","南瓜":"🎃","冬瓜":"🥬","豆角":"🫛","芹菜":"🥬","韭菜":"🥬","大蒜":"🧄","生姜":"🫚","香菜":"🌿","辣椒":"🌶️","干辣椒":"🌶️","苹果":"🍎","香蕉":"🍌","橙子":"🍊","葡萄":"🍇","草莓":"🍓","米饭":"🍚","面条":"🍜","挂面":"🍜","面粉":"🌾","馒头":"🍞","面包":"🍞","饺子":"🥟","粉丝":"🍜","花生":"🥜","瓜子":"🥜","核桃":"🥜","腰果":"🥜","杏仁":"🥜","开心果":"🥜","坚果":"🥜","冰糖":"🍬","糖":"🍬","蜂蜜":"🍯","咖啡":"☕","茶":"🍵","饮料":"🥤","果汁":"🧃","可乐":"🥤","啤酒":"🍺","红酒":"🍷","白酒":"🥃","酒":"🍷","米":"🍚","面":"🍜","粥":"🍚","燕麦":"🌾","包子":"🥟","橘子":"🍊","桔子":"🍊","柠檬":"🍋","梨":"🍐","桃子":"🍑","桃":"🍑","柚子":"🍊","菠萝":"🍍","芒果":"🥭","樱桃":"🍒","哈密瓜":"🍈","椰子":"🥥","萝卜":"🥕","白萝卜":"🥕","丝瓜":"🥒","苦瓜":"🥒","莴笋":"🥬","芦笋":"🥬","茼蒿":"🥬","空心菜":"🥬","油菜":"🥬","油麦菜":"🥬","葱":"🧅","大葱":"🧅","小葱":"🧅","鸭肉":"🍗","鸭":"🍗","鹅肉":"🍗","螃蟹":"🦀","蟹":"🦀","扇贝":"🦪","生蚝":"🦪","墨鱼":"🦑","章鱼":"🐙","龙虾":"🦞","鹅蛋":"🥚","奶酪":"🧀","黄豆":"🫘","绿豆":"🫘","红豆":"🫘","豆":"🫘","鸡":"🍗","牛":"🥩","猪":"🥩","羊":"🥩","鹅":"🍗","兔":"🥩","红薯":"🍠","地瓜":"🍠","山药":"🍠","豆芽":"🫛","猕猴桃":"🥝","蓝莓":"🫐","杏":"🍑","枣":"🌰","栗子":"🌰","香肠":"🌭","腊肠":"🌭","午餐肉":"🥩","丸子":"🍢","年糕":"🍡","汤圆":"🍡","粽子":"🍙","月饼":"🥮","米粉":"🍜","河粉":"🍜","油条":"🥖","烧饼":"🥖","花卷":"🥖","馄饨":"🥟","云吞":"🥟","腐竹":"🍲","银耳":"🍄","鸭血":"🍲","西芹":"🥬","香芹":"🥬","芥蓝":"🥬","芹":"🥬","姜":"🫚","蒜":"🧄","韭":"🥬","茴香":"🌿","薄荷":"🌿","紫苏":"🌿","爆米花":"🍿","蔬菜":"🥬","青菜":"🥬","水果":"🍎","西瓜":"🍉","肉":"🥩","蛋":"🥚","奶":"🥛","瓜":"🥒","菜":"🥬","果":"🍎"};
 const LOC_ICON={"冷藏":"🧊","冷冻":"❄️","常温":"🌡️"};
-function iconFor(name){for(const k in FOOD_ICON){if(name.includes(k))return FOOD_ICON[k];}return"🍽️";}
+function iconFor(name){let best="🍽️",bl=0;for(const k in FOOD_ICON){if(name.includes(k)&&k.length>bl){best=FOOD_ICON[k];bl=k.length;}}return best;}
 function renderFridge(){
   const box=$("fridgeList");const items=[...state.items].sort(soonFirst);
   if(!items.length){box.innerHTML='<div class="card"><div class="empty"><div class="big">🧊</div>冰箱还是空的<br>在上面记下第一样食材，<br>到期提醒和菜谱推荐就会开始工作</div></div>';return;}
   const groups={"冷藏":[],"冷冻":[],"常温":[]};
   items.forEach(it=>(groups[it.loc]||groups["冷藏"]).push(it));
   let html="";
+  if(items.length)html+='<div style="display:flex;justify-content:flex-end;margin:4px 2px 8px"><button class="btn btn-r btn-sm" data-act="clearFridge"><svg class="btn-icon" style="width:14px;height:14px"><use href="#i-trash"/></svg>清空冰箱</button></div>';
   for(const loc of["冷藏","冷冻","常温"]){
     if(!groups[loc].length)continue;
     html+='<div class="sec-title">'+LOC_ICON[loc]+' '+loc+'（'+groups[loc].length+' 种）</div>';
@@ -454,7 +455,7 @@ function renderRecipes(){
 function renderShop(){
   const box=$("shopList");
   if(!state.shopping.length){box.innerHTML='<div class="card"><div class="empty"><div class="big">🛒</div>待买清单是空的<br>在菜谱里点「加入待买清单」，<br>或者在上面直接写要买的东西</div></div>';return;}
-  box.innerHTML='<div class="card" style="padding:6px 14px">'+state.shopping.map(s=>
+  box.innerHTML='<div style="display:flex;justify-content:flex-end;margin:0 2px 8px"><button class="btn btn-r btn-sm" data-act="clearShop"><svg class="btn-icon" style="width:14px;height:14px"><use href="#i-trash"/></svg>清空清单</button></div><div class="card" style="padding:6px 14px">'+state.shopping.map(s=>
     '<div class="item"><button class="check'+(s.done?" done":"")+'" data-act="tog" data-id="'+s.id+'">'+(s.done?'<svg class="ui-icon" style="width:15px;height:15px;stroke-width:2.6"><use href="#i-check"/></svg>':"")+'</button>'
     +'<span class="food-emoji" style="width:34px;height:34px;font-size:19px">'+iconFor(s.name)+'</span>'
     +'<div class="mid"><div class="name'+(s.done?" done-name":"")+'">'+esc(s.name)+'</div><div class="sub">'+s.qty+' '+esc(s.unit)+'</div></div>'
@@ -551,7 +552,9 @@ document.addEventListener("click",e=>{
   else if(act==="open"){openRecipe(el.dataset.name);}
   else if(act==="addmiss"){const r=RECIPES.find(x=>x.name===el.dataset.name);if(r)addMissing(r);}
   else if(act==="tog"){const s=state.shopping.find(x=>x.id===id);if(s){s.done=!s.done;save();renderAll();}}
-  else if(act==="shopdel"){state.shopping=state.shopping.filter(x=>x.id!==id);save();renderAll();}
+  else if(act==="shopdel"){const s=state.shopping.find(x=>x.id===id);if(confirm("确定把「"+(s?s.name:"")+"」从待买清单删除吗？")){state.shopping=state.shopping.filter(x=>x.id!==id);save();renderAll();toast("已删除");}}
+  else if(act==="clearFridge"){if(confirm("确定清空冰箱里的全部 "+state.items.length+" 种食材吗？清空后无法恢复，建议先导出备份。")){state.items=[];save();renderAll();toast("冰箱已清空");}}
+  else if(act==="clearShop"){if(confirm("确定清空待买清单的全部 "+state.shopping.length+" 样东西吗？清空后无法恢复。")){state.shopping=[];save();renderAll();toast("待买清单已清空");}}
   else if(act==="bought"){
     const s=state.shopping.find(x=>x.id===id);if(!s)return;
     addItem(s.name,s.qty,s.unit,null,todayStr(),null,null);
