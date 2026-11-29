@@ -233,7 +233,7 @@ nav button.on .ui-icon{transform:translateY(-1px);stroke-width:2.2}
   <section id="page-shop" style="display:none">
     <div class="card">
       <h2><svg class="section-icon"><use href="#i-cart"/></svg> 待买清单</h2>
-      <p class="hint">做菜缺的食材一键加入；买回来点 ✓ 就直接存入冰箱。</p><div class="spend-strip"><div><small>本月食材支出</small><b id="monthSpend">¥0.00</b></div><div><small>已记录采购</small><b id="purchaseCount">0 笔</b></div></div>
+      <p class="hint">做菜缺的食材一键加入；买回来点 ✓ 勾选，再点「一键存入」就全部存入冰箱。</p><div class="spend-strip"><div><small>本月食材支出</small><b id="monthSpend">¥0.00</b></div><div><small>已记录采购</small><b id="purchaseCount">0 笔</b></div></div>
       <div style="display:flex;gap:8px;margin-top:10px">
         <input id="shopInput" placeholder="输入要买的食材，如：生姜1块">
         <button class="btn btn-o" style="flex:none" id="shopAddBtn">加入清单</button>
@@ -440,7 +440,7 @@ function renderFridge(){
         +expiryBadge(it)
         +'</div>'
         +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px">'
-        +(it.cost!=null&&it.cost!==""?'<span class="hint">购买金额 ¥'+(+it.cost).toFixed(2)+(it.qty>1?'（单价 ¥'+(+it.cost/it.qty).toFixed(2)+'）':'')+'</span>':'<span></span>')
+        +'<span></span>'
         +'<div style="display:flex;align-items:center;gap:8px">'
         +'<div class="qty-ctl"><button data-act="dec" data-id="'+it.id+'" aria-label="减少">−</button><span>'+it.qty+' '+esc(it.unit)+'</span><button data-act="inc" data-id="'+it.id+'" aria-label="增加">＋</button></div>'
         +'<button class="btn btn-g btn-sm" data-act="edit" data-id="'+it.id+'"><svg class="btn-icon" style="width:14px;height:14px"><use href="#i-pen"/></svg>修改</button>'
@@ -487,7 +487,7 @@ function renderRecipes(){
 function renderShop(){
   const box=$("shopList");
   if(!state.shopping.length){box.innerHTML='<div class="card"><div class="empty"><div class="big">🛒</div>待买清单是空的<br>在菜谱里点「加入待买清单」，<br>或者在上面直接写要买的东西</div></div>';return;}
-  box.innerHTML='<div style="display:flex;justify-content:flex-end;margin:0 2px 8px"><button class="btn btn-r btn-sm" data-act="clearShop"><svg class="btn-icon" style="width:14px;height:14px"><use href="#i-trash"/></svg>清空清单</button></div><div class="card" style="padding:6px 14px">'+state.shopping.map(s=>
+  box.innerHTML='<div style="display:flex;justify-content:space-between;margin:0 2px 8px"><button class="btn btn-p btn-sm" data-act="storeAll"><svg class="btn-icon" style="width:14px;height:14px"><use href="#i-fridge"/></svg>一键存入</button><button class="btn btn-r btn-sm" data-act="clearShop"><svg class="btn-icon" style="width:14px;height:14px"><use href="#i-trash"/></svg>清空清单</button></div><div class="card" style="padding:6px 14px">'+state.shopping.map(s=>
     '<div class="item"><button class="check'+(s.done?" done":"")+'" data-act="tog" data-id="'+s.id+'">'+(s.done?'<svg class="ui-icon" style="width:15px;height:15px;stroke-width:2.6"><use href="#i-check"/></svg>':"")+'</button>'
     +'<span class="food-emoji" style="width:34px;height:34px;font-size:19px">'+iconFor(s.name)+'</span>'
     +'<div class="mid"><div class="name'+(s.done?" done-name":"")+'">'+esc(s.name)+'</div><div class="sub">'+s.qty+' '+esc(s.unit)+'</div></div>'
@@ -526,7 +526,7 @@ function editItem(id){
   $("modalBg").classList.add("open");
   $("modalClose").onclick=closeModal;
   const origQty=it.qty,origCost=(it.cost!=null&&it.cost!=="")?+it.cost:null;let costTouched=false;
-  const updEHint=()=>{const q=parseFloat($("eQty").value),c=parseFloat($("eCost").value);$("eCostHint").textContent=(q>1&&c>0)?(q+"共 ¥"+c.toFixed(2)+"，单价约 ¥"+(c/q).toFixed(2)):"";};
+  const updEHint=()=>{const q=parseFloat($("eQty").value),c=parseFloat($("eCost").value);$("eCostHint").textContent=(q>1&&c>0)?(q+"共 ¥"+c.toFixed(2)):"";};
   $("eCost").addEventListener("input",()=>{costTouched=true;updEHint();});
   $("eQty").addEventListener("input",()=>{if(!costTouched&&origCost!=null){const q=parseFloat($("eQty").value);if(q>0&&origQty>0)$("eCost").value=Math.round(origCost*q/origQty*100)/100;}updEHint();});
   updEHint();
@@ -551,7 +551,7 @@ $("smartAddBtn").onclick=()=>{
   if(!p){toast("没识别出来，试试：鸡蛋12个 保质期30天");return;}
   const it=addItem(p.name,p.qty,p.unit,p.loc||null,todayStr(),p.days,p.expiry,p.cost);
   $("smartTip").textContent="已记入："+it.name+" "+it.qty+it.unit+"（"+it.loc+"，到期 "+it.expiry+(it.guessed?"，保质期为估算":"")+"）"+(it.cost!=null&&it.cost!==""?"，共 ¥"+(+it.cost).toFixed(2):"");
-  $("smartInput").value="";renderAll();toast(it.cost!=null&&it.cost!==""&&it.qty>1?("已加入冰箱："+it.qty+it.unit+"共 ¥"+(+it.cost).toFixed(2)+"，单价约 ¥"+(+it.cost/it.qty).toFixed(2)):"已加入冰箱");
+  $("smartInput").value="";renderAll();toast(it.cost!=null&&it.cost!==""&&it.qty>1?("已加入冰箱："+it.qty+it.unit+"共 ¥"+(+it.cost).toFixed(2)):"已加入冰箱");
 };
 $("smartInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("smartAddBtn").click();});
 $("fName").addEventListener("input",()=>{
@@ -560,7 +560,7 @@ $("fName").addEventListener("input",()=>{
 });
 function updateCostHint(){
   const q=parseFloat($("fQty").value),c=parseFloat($("fCost").value);
-  $("costHint").textContent=(q>1&&c>0)?(q+$("fUnit").value+"共 ¥"+c.toFixed(2)+"，单价约 ¥"+(c/q).toFixed(2)):"";
+  $("costHint").textContent=(q>1&&c>0)?(q+$("fUnit").value+"共 ¥"+c.toFixed(2)):"";
 }
 ["fQty","fCost"].forEach(i=>$(i).addEventListener("input",updateCostHint));
 $("fUnit").addEventListener("change",updateCostHint);
@@ -600,6 +600,7 @@ document.addEventListener("click",e=>{
   else if(act==="tog"){const s=state.shopping.find(x=>x.id===id);if(s){s.done=!s.done;save();renderAll();}}
   else if(act==="shopdel"){const s=state.shopping.find(x=>x.id===id);if(confirm("确定把「"+(s?s.name:"")+"」从待买清单删除吗？")){state.shopping=state.shopping.filter(x=>x.id!==id);save();renderAll();toast("已删除");}}
   else if(act==="clearFridge"){if(confirm("确定清空冰箱里的全部 "+state.items.length+" 种食材吗？清空后无法恢复，建议先导出备份。")){state.items=[];save();renderAll();toast("冰箱已清空");}}
+  else if(act==="storeAll"){const targets=state.shopping.filter(s=>s.done);if(!targets.length){toast("先点 ✓ 勾选买回来的东西");return;}if(confirm("确定把打勾的 "+targets.length+" 样东西存入冰箱吗？")){targets.forEach(s=>addItem(s.name,s.qty,s.unit,null,todayStr(),null,null));const ids=new Set(targets.map(s=>s.id));state.shopping=state.shopping.filter(x=>!ids.has(x.id));save();renderAll();toast("已存入冰箱 "+targets.length+" 样");}}
   else if(act==="clearShop"){if(confirm("确定清空待买清单的全部 "+state.shopping.length+" 样东西吗？清空后无法恢复。")){state.shopping=[];save();renderAll();toast("待买清单已清空");}}
   else if(act==="photoRemove"){clearPhoto();}
   else if(act==="bought"){
