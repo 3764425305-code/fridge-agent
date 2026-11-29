@@ -385,7 +385,7 @@ function expiryBadge(it){
 }
 function foodEmoji(n){if(/蛋/.test(n))return"🥚";if(/肉|鸡|牛|猪|鱼|虾/.test(n))return"🥩";if(/奶|酸奶/.test(n))return"🥛";if(/菜|菠菜|生菜/.test(n))return"🥬";if(/番茄|西红柿/.test(n))return"🍅";if(/水果|苹果|香蕉/.test(n))return"🍎";if(/米|饭|面/.test(n))return"🍚";return"🥗";}
 /* 食材图标（完整版）：按名称关键词配 emoji，长词在前，没有命中用通用餐盘 */
-const FOOD_ICON={"西红柿":"🍅","番茄":"🍅","鸡胸肉":"🍗","鸡翅":"🍗","鸡腿":"🍗","五花肉":"🥩","里脊":"🥩","火腿":"🥓","培根":"🥓","虾仁":"🦐","三文鱼":"🐟","鱿鱼":"🦑","金针菇":"🍄","黑木耳":"🍄","木耳":"🍄","海带":"🌊","紫菜":"🌊","豆腐干":"🍲","豆腐":"🍲","豆浆":"🥛","鸡蛋":"🥚","鸭蛋":"🥚","牛奶":"🥛","酸奶":"🥛","芝士":"🧀","黄油":"🧈","猪肉":"🥩","牛肉":"🥩","羊肉":"🥩","鸡肉":"🍗","排骨":"🍖","虾":"🦐","鱼":"🐟","土豆":"🥔","洋葱":"🧅","胡萝卜":"🥕","青椒":"🫑","黄瓜":"🥒","茄子":"🍆","白菜":"🥬","生菜":"🥬","菠菜":"🥬","西兰花":"🥦","香菇":"🍄","蘑菇":"🍄","玉米":"🌽","南瓜":"🎃","冬瓜":"🥬","豆角":"🫛","芹菜":"🥬","韭菜":"🥬","大蒜":"🧄","生姜":"🫚","香菜":"🌿","辣椒":"🌶️","干辣椒":"🌶️","苹果":"🍎","香蕉":"🍌","橙子":"🍊","葡萄":"🍇","草莓":"🍓","米饭":"🍚","面条":"🍜","挂面":"🍜","面粉":"🌾","馒头":"🍞","面包":"🍞","饺子":"🥟","粉丝":"🍜","花生":"🥜","冰糖":"🍬","米":"🍚","面":"🍜"};
+const FOOD_ICON={"西红柿":"🍅","番茄":"🍅","鸡胸肉":"🍗","鸡翅":"🍗","鸡腿":"🍗","五花肉":"🥩","里脊":"🥩","火腿":"🥓","培根":"🥓","虾仁":"🦐","三文鱼":"🐟","鱿鱼":"🦑","金针菇":"🍄","黑木耳":"🍄","木耳":"🍄","海带":"🌊","紫菜":"🌊","豆腐干":"🍲","豆腐":"🍲","豆浆":"🥛","鸡蛋":"🥚","鸭蛋":"🥚","牛奶":"🥛","酸奶":"🥛","芝士":"🧀","黄油":"🧈","猪肉":"🥩","牛肉":"🥩","羊肉":"🥩","鸡肉":"🍗","排骨":"🍖","虾":"🦐","鱼":"🐟","土豆":"🥔","洋葱":"🧅","胡萝卜":"🥕","青椒":"🫑","黄瓜":"🥒","茄子":"🍆","白菜":"🥬","生菜":"🥬","菠菜":"🥬","西兰花":"🥦","香菇":"🍄","蘑菇":"🍄","玉米":"🌽","南瓜":"🎃","冬瓜":"🥬","豆角":"🫛","芹菜":"🥬","韭菜":"🥬","大蒜":"🧄","生姜":"🫚","香菜":"🌿","辣椒":"🌶️","干辣椒":"🌶️","苹果":"🍎","香蕉":"🍌","橙子":"🍊","葡萄":"🍇","草莓":"🍓","米饭":"🍚","面条":"🍜","挂面":"🍜","面粉":"🌾","馒头":"🍞","面包":"🍞","饺子":"🥟","粉丝":"🍜","花生":"🥜","冰糖":"🍬","米":"🍚","面":"🍜","蔬菜":"🥬","青菜":"🥬","水果":"🍎","西瓜":"🍉","肉":"🥩","蛋":"🥚","奶":"🥛","瓜":"🥒","菜":"🥬"};
 const LOC_ICON={"冷藏":"🧊","冷冻":"❄️","常温":"🌡️"};
 function iconFor(name){for(const k in FOOD_ICON){if(name.includes(k))return FOOD_ICON[k];}return"🍽️";}
 function renderFridge(){
@@ -559,10 +559,17 @@ document.addEventListener("click",e=>{
   }
 });
 $("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal();});
-$("exportBtn").onclick=()=>{
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="冰箱吃什么-备份-"+todayStr()+".json";a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("备份文件已开始下载");
+$("exportBtn").onclick=async()=>{
+  const text=JSON.stringify(state,null,2);
+  const fname="冰箱吃什么-备份-"+todayStr()+".json";
+  const file=new File([text],fname,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:fname});toast("已打开分享，选“存储到文件”保存到手机");return;}
+    catch(e){if(e&&e.name==="AbortError")return;}
+  }
+  const blob=new Blob([text],{type:"application/octet-stream"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("备份已导出，去“文件-下载项”里找");
 };
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").addEventListener("change",e=>{
