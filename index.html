@@ -41,8 +41,8 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}
 .btn-sm{padding:7px 12px;font-size:14px;border-radius:9px}
 .item{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:none}
-.dot{width:11px;height:11px;border-radius:50%;flex:none}
-.dot.ok{background:var(--green)}.dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}.dot.none{background:#adb5bd}
+.food-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.food-ic.ok{background:#e6f4ea}.food-ic.warn{background:#fff4e0}.food-ic.bad{background:#fdecec}.food-ic.none{background:#eef0ea}
 .item .mid{flex:1;min-width:0}
 .item .name{font-weight:700;font-size:16px}
 .item .sub{font-size:13px;color:var(--mut)}
@@ -97,10 +97,10 @@ nav button .ic{font-size:21px;display:block;line-height:1.1}
   <h1>🥬 冰箱吃什么</h1>
   <p>智能食材管家 · 管好冰箱里每一份食材，今天吃什么不再发愁</p>
   <div class="stat-row">
-    <div class="stat"><b id="stTotal">0</b><span>冰箱食材（种）</span></div>
-    <div class="stat"><b id="stSoon">0</b><span>3天内到期</span></div>
-    <div class="stat"><b id="stOut">0</b><span>已过期</span></div>
-    <div class="stat"><b id="stShop">0</b><span>待买清单</span></div>
+    <div class="stat"><b id="stTotal">0</b><span>🧊 食材（种）</span></div>
+    <div class="stat"><b id="stSoon">0</b><span>⏰ 快到期</span></div>
+    <div class="stat"><b id="stOut">0</b><span>⚠️ 已过期</span></div>
+    <div class="stat"><b id="stShop">0</b><span>🛒 待买</span></div>
   </div>
 </header>
 <main>
@@ -142,13 +142,13 @@ nav button .ic{font-size:21px;display:block;line-height:1.1}
       <h2>🍳 今天吃什么</h2>
       <p class="hint">根据你冰箱里现有的食材智能推荐：优先用快过期的食材，匹配度越高、缺的越少，越值得现在做。</p>
       <div class="chips" id="eatFilter">
-        <button class="chip on" data-f="all">全部推荐</button>
-        <button class="chip" data-f="full">只用冰箱现有食材</button>
-        <button class="chip" data-f="fast">15分钟快手菜</button>
+        <button class="chip on" data-f="all">✨ 全部推荐</button>
+        <button class="chip" data-f="full">✅ 只用现有食材</button>
+        <button class="chip" data-f="fast">⚡ 15分钟快手菜</button>
       </div>
       <label>只看某一类</label>
       <select id="eatCat">
-        <option value="">全部菜式</option><option>快手菜</option><option>肉菜</option><option>素菜</option><option>汤</option><option>主食</option>
+        <option value="">全部菜式</option><option value="快手菜">⚡ 快手菜</option><option value="肉菜">🥩 肉菜</option><option value="素菜">🥬 素菜</option><option value="汤">🍲 汤</option><option value="主食">🍚 主食</option>
       </select>
     </div>
     <div id="eatList"></div>
@@ -161,11 +161,11 @@ nav button .ic{font-size:21px;display:block;line-height:1.1}
       <input id="recipeSearch" placeholder="搜菜名或食材，如：番茄、鸡蛋、排骨">
       <div class="chips" id="recipeCats">
         <button class="chip on" data-c="">全部</button>
-        <button class="chip" data-c="快手菜">快手菜</button>
-        <button class="chip" data-c="肉菜">肉菜</button>
-        <button class="chip" data-c="素菜">素菜</button>
-        <button class="chip" data-c="汤">汤</button>
-        <button class="chip" data-c="主食">主食</button>
+        <button class="chip" data-c="快手菜">⚡ 快手菜</button>
+        <button class="chip" data-c="肉菜">🥩 肉菜</button>
+        <button class="chip" data-c="素菜">🥬 素菜</button>
+        <button class="chip" data-c="汤">🍲 汤</button>
+        <button class="chip" data-c="主食">🍚 主食</button>
       </div>
     </div>
     <div id="recipeList"></div>
@@ -242,6 +242,12 @@ const SHELF={"鸡蛋":30,"牛奶":7,"酸奶":14,"豆腐":3,"猪肉":3,"牛肉":3
 "香菇":7,"金针菇":7,"大蒜":60,"生姜":30,"葱":7,"香菜":5,"苹果":14,"香蕉":5,"橙子":21,"葡萄":7,"草莓":3,
 "米":180,"面条":180,"挂面":180,"面粉":180,"馒头":3,"面包":5,"火腿":14,"培根":7,"芝士":30,"黄油":30,"玉米":7,"南瓜":30,"冬瓜":30,"豆角":7,"芹菜":7,"韭菜":5,"蘑菇":5,"木耳":180,"海带":180,"紫菜":180,"豆腐干":7,"鸡翅":3,"鸡腿":3,"五花肉":3,"里脊":3,"虾仁":2,"鱿鱼":2};
 function shelfGuess(name){for(const k in SHELF){if(name.includes(k)||k.includes(name))return SHELF[k];}return 7;}
+
+/* 食材图标：按名称关键词配一个 emoji，没有命中就用通用餐盘（长词在前，避免短词误配） */
+const FOOD_ICON={"西红柿":"🍅","番茄":"🍅","鸡胸肉":"🍗","鸡翅":"🍗","鸡腿":"🍗","五花肉":"🥩","里脊":"🥩","火腿":"🥓","培根":"🥓","虾仁":"🦐","三文鱼":"🐟","鱿鱼":"🦑","金针菇":"🍄","黑木耳":"🍄","木耳":"🍄","海带":"🌊","紫菜":"🌊","豆腐干":"🍲","豆腐":"🍲","豆浆":"🥛","鸡蛋":"🥚","鸭蛋":"🥚","牛奶":"🥛","酸奶":"🥛","芝士":"🧀","黄油":"🧈","猪肉":"🥩","牛肉":"🥩","羊肉":"🥩","鸡肉":"🍗","排骨":"🍖","虾":"🦐","鱼":"🐟","土豆":"🥔","洋葱":"🧅","胡萝卜":"🥕","青椒":"🫑","黄瓜":"🥒","茄子":"🍆","白菜":"🥬","生菜":"🥬","菠菜":"🥬","西兰花":"🥦","香菇":"🍄","蘑菇":"🍄","玉米":"🌽","南瓜":"🎃","冬瓜":"🥬","豆角":"🫛","芹菜":"🥬","韭菜":"🥬","大蒜":"🧄","生姜":"🫚","香菜":"🌿","辣椒":"🌶️","干辣椒":"🌶️","苹果":"🍎","香蕉":"🍌","橙子":"🍊","葡萄":"🍇","草莓":"🍓","米饭":"🍚","面条":"🍜","挂面":"🍜","面粉":"🌾","馒头":"🍞","面包":"🍞","饺子":"🥟","粉丝":"🍜","花生":"🥜","冰糖":"🍬","米":"🍚","面":"🍜"};
+const CAT_ICON={"快手菜":"⚡","肉菜":"🥩","素菜":"🥬","汤":"🍲","主食":"🍚"};
+const LOC_ICON={"冷藏":"🧊","冷冻":"❄️","常温":"🌡️"};
+function iconFor(name){for(const k in FOOD_ICON){if(name.includes(k))return FOOD_ICON[k];}return"🍽️";}
 function guessLoc(name){if(/冰淇淋|冻|速冻/.test(name))return"冷冻";if(/米|面|干|粉|油|盐|糖|酱/.test(name))return"常温";return"冷藏";}
 
 /* ============ 菜谱库：家常菜，食材与做法均为通用做法 ============ */
@@ -325,16 +331,19 @@ function renderFridge(){
   let html="";
   for(const loc of["冷藏","冷冻","常温"]){
     if(!groups[loc].length)continue;
-    html+='<div class="sec-title">'+loc+'（'+groups[loc].length+' 种）</div>';
+    html+='<div class="sec-title">'+LOC_ICON[loc]+' '+loc+'（'+groups[loc].length+' 种）</div>';
     groups[loc].forEach(it=>{
       const d=daysLeft(it);
       const dot=d===null?"none":d<0?"bad":d<=3?"warn":"ok";
-      html+='<div class="card" style="margin-bottom:8px;padding:6px 14px"><div class="item">'
-        +'<span class="dot '+dot+'"></span>'
-        +'<div class="mid"><div class="name">'+esc(it.name)+'</div><div class="sub">买于 '+esc(it.buy)+' · 到期 '+esc(it.expiry||"—")+(it.guessed?' <span style="color:#b26a00">（保质期为估算，可点 ✎ 修改）</span>':"")+'</div></div>'
+      html+='<div class="card" style="margin-bottom:8px;padding:10px 14px">'
+        +'<div class="item" style="padding:0;border-bottom:none">'
+        +'<span class="food-ic '+dot+'">'+iconFor(it.name)+'</span>'
+        +'<div class="mid"><div class="name">'+esc(it.name)+'</div><div class="sub">买于 <span style="white-space:nowrap">'+esc(it.buy)+'</span> · 到期 <span style="white-space:nowrap">'+esc(it.expiry||"—")+'</span>'+(it.guessed?' <span style="color:#b26a00">（保质期为估算，可点 ✎ 修改）</span>':"")+'</div></div>'
         +expiryBadge(it)
+        +'</div>'
+        +'<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px">'
         +'<div class="qty-ctl"><button data-act="dec" data-id="'+it.id+'" aria-label="减少">−</button><span>'+it.qty+' '+esc(it.unit)+'</span><button data-act="inc" data-id="'+it.id+'" aria-label="增加">＋</button></div>'
-        +'<button class="btn btn-g btn-sm" data-act="edit" data-id="'+it.id+'">✎</button>'
+        +'<button class="btn btn-g btn-sm" data-act="edit" data-id="'+it.id+'">✎ 修改</button>'
         +'<button class="btn btn-r btn-sm" data-act="del" data-id="'+it.id+'">删</button>'
         +'</div></div>';
     });
@@ -347,7 +356,7 @@ function recipeCard(r){
   const haveTxt=m.has.length?'<div class="have">冰箱里有：'+m.has.map(esc).join("、")+'</div>':"";
   return '<div class="card recipe" data-act="open" data-name="'+esc(r.name)+'">'
     +'<div style="display:flex;justify-content:space-between;gap:8px"><span class="name">'+esc(r.name)+'</span><span class="match'+(m.pct<100?" low":"")+'">'+(m.pct===100?"✅ 食材齐了":m.pct+"% 匹配")+'</span></div>'
-    +'<div class="meta">'+esc(r.cat)+' · 约 '+r.time+' 分钟 · '+esc(r.diff)+' · 需 '+r.ings.map(i=>i[0]).join("、")+'</div>'
+    +'<div class="meta">'+(CAT_ICON[r.cat]||"")+' '+esc(r.cat)+' · 约 '+r.time+' 分钟 · '+esc(r.diff)+' · 需 '+r.ings.map(i=>i[0]).join("、")+'</div>'
     +'<div class="bar"><i class="'+(m.pct<100?"low":"")+'" style="width:'+m.pct+'%"></i></div>'
     +haveTxt+missTxt+'</div>';
 }
@@ -380,6 +389,7 @@ function renderShop(){
   if(!state.shopping.length){box.innerHTML='<div class="card"><div class="empty"><div class="big">🛒</div>待买清单是空的<br>在菜谱里点「加入待买清单」，<br>或者在上面直接写要买的东西</div></div>';return;}
   box.innerHTML='<div class="card" style="padding:6px 14px">'+state.shopping.map(s=>
     '<div class="item"><button class="check'+(s.done?" done":"")+'" data-act="tog" data-id="'+s.id+'">'+(s.done?"✓":"")+'</button>'
+    +'<span class="food-ic none" style="width:34px;height:34px;font-size:19px">'+iconFor(s.name)+'</span>'
     +'<div class="mid"><div class="name'+(s.done?" done-name":"")+'">'+esc(s.name)+'</div><div class="sub">'+s.qty+' '+esc(s.unit)+'</div></div>'
     +(s.done?'<button class="btn btn-p btn-sm" data-act="bought" data-id="'+s.id+'">存入冰箱</button>':"")
     +'<button class="btn btn-r btn-sm" data-act="shopdel" data-id="'+s.id+'">删</button></div>').join("")+"</div>";
